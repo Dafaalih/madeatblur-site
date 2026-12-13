@@ -7,6 +7,11 @@ const J = (d, s = 200) =>
   });
 
 const str = (v, n) => String(v ?? "").slice(0, n);
+const safeUrl = v => {
+  const s = String(v ?? "").trim().slice(0, 300);
+  if (!s) return "";
+  return /^https?:\/\//i.test(s) ? s : "";
+};
 
 // Public: list of projects
 export async function onRequestGet({ env }) {
@@ -33,10 +38,16 @@ export async function onRequestPut({ request, env }) {
   const clean = d.map(p => ({
     title: str(p.title, 80),
     cat: str(p.cat, 40),
-    meta: str(p.meta, 80),
+    meta: str(p.meta, 100),
     img: str(p.img, 200),
     bg: str(p.bg, 9),
-    fg: str(p.fg, 9)
+    fg: str(p.fg, 9),
+    role: str(p.role, 100),
+    client: str(p.client, 80),
+    year: str(p.year, 16),
+    deliverables: str(p.deliverables, 200),
+    brief: str(p.brief, 2000),
+    link: safeUrl(p.link)
   }));
   await env.PORTFOLIO.put("projects", JSON.stringify(clean));
   return J({ ok: true });

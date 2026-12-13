@@ -269,16 +269,20 @@ function openProjectModal(index){
   const isNew=index<0;
   const baseColor=COL[PROJECTS.length%COL.length];
   const draft=isNew
-    ?{title:"",cat:"",meta:"",img:"",bg:baseColor[0],fg:baseColor[1]}
-    :{...PROJECTS[index]};
+    ?{title:"",cat:"",meta:"",img:"",bg:baseColor[0],fg:baseColor[1],role:"",client:"",year:String(new Date().getFullYear()),deliverables:"",brief:"",link:""}
+    :{role:"",client:"",year:"",deliverables:"",brief:"",link:"",...PROJECTS[index]};
 
   const m=document.createElement("div");
   m.className="em";
   const cats=[...new Set(["Logo","Branding","Illustration","Graphic",...PROJECTS.map(x=>x.cat).filter(Boolean)])];
+  const roles=[...new Set(["Logo Designer","Brand Identity Designer","Illustrator","Graphic Designer","Art Director",...PROJECTS.map(x=>x.role).filter(Boolean)])];
 
   m.innerHTML=`
-    <form class="ep" novalidate>
-      <span class="ep-tag">${isNew?"Upload project":"Edit project"}</span>
+    <form class="ep ep-wide" novalidate>
+      <div class="ep-top">
+        <span class="ep-tag">${isNew?"Upload project":"Edit project"}</span>
+        <svg class="ep-mark" aria-hidden="true"><use href="#m"/></svg>
+      </div>
       <h4>${isNew?"New project":"Edit project"}</h4>
       <div class="eth-wrap">
         <label class="eth" id="eth-drop" style="background:${esc(draft.bg||"#D8F85E")};color:${esc(draft.fg||"#212127")}">
@@ -290,10 +294,21 @@ function openProjectModal(index){
         <span>Card color</span>
         ${COL.map(([bg,fg])=>`<button type="button" class="swatch${draft.bg===bg?" on":""}" data-bg="${bg}" data-fg="${fg}" style="background:${bg}" title="${bg}"></button>`).join("")}
       </div>
-      <input data-k="title" placeholder="Project title" maxlength="80" value="${esc(draft.title)}">
-      <input data-k="cat" list="ecats" placeholder="Category (e.g. Logo, Branding)" maxlength="40" value="${esc(draft.cat)}">
-      <input data-k="meta" placeholder="Short description (e.g. Logo design)" maxlength="80" value="${esc(draft.meta)}">
+      <div class="ep-grid">
+        <label class="ep-lbl"><span>Title</span><input data-k="title" placeholder="Project title" maxlength="80" value="${esc(draft.title)}"></label>
+        <label class="ep-lbl"><span>Category</span><input data-k="cat" list="ecats" placeholder="Logo, Branding…" maxlength="40" value="${esc(draft.cat)}"></label>
+      </div>
+      <label class="ep-lbl"><span>Short tagline</span><input data-k="meta" placeholder="Shown under card (e.g. Logo &amp; visual system)" maxlength="100" value="${esc(draft.meta)}"></label>
+      <div class="ep-grid-3">
+        <label class="ep-lbl"><span>Role</span><input data-k="role" list="eroles" placeholder="e.g. Brand Designer" maxlength="100" value="${esc(draft.role)}"></label>
+        <label class="ep-lbl"><span>Client</span><input data-k="client" placeholder="Client / Personal" maxlength="80" value="${esc(draft.client)}"></label>
+        <label class="ep-lbl"><span>Year</span><input data-k="year" placeholder="2026" maxlength="16" value="${esc(draft.year)}"></label>
+      </div>
+      <label class="ep-lbl"><span>Deliverables</span><input data-k="deliverables" placeholder="e.g. Logo System, Guidelines, Packaging" maxlength="200" value="${esc(draft.deliverables)}"></label>
+      <label class="ep-lbl"><span>Brief &amp; Overview</span><textarea data-k="brief" rows="4" maxlength="2000" placeholder="Explain the project brief, concept, and design approach…">${esc(draft.brief)}</textarea></label>
+      <label class="ep-lbl"><span>External link (optional)</span><input data-k="link" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.link)}"></label>
       <datalist id="ecats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+      <datalist id="eroles">${roles.map(r=>`<option value="${esc(r)}">`).join("")}</datalist>
       <div class="em-err" id="ep-err" role="alert"></div>
       <div class="eb">
         <button type="button" id="ec">Cancel</button>
@@ -419,6 +434,17 @@ function openProjectModal(index){
     if(!draft.title.trim()&&!draft.img){
       errEl.textContent="Add a project title or upload an image first.";
       return;
+    }
+    if(draft.link&&draft.link.trim()){
+      let u=draft.link.trim();
+      if(!/^[a-z]+:/i.test(u))u="https://"+u;
+      if(!/^https?:\/\//i.test(u)){
+        errEl.textContent="External link must start with https:// or http://.";
+        return;
+      }
+      draft.link=u;
+    }else{
+      draft.link="";
     }
     errEl.textContent="";
     saveBtn.disabled=true;

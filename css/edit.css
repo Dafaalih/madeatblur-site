@@ -29,7 +29,8 @@
 /* Modals (Login & Project Upload) */
 @keyframes emIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .em{position:fixed;inset:0;z-index:300;background:rgba(33,33,39,.56);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;overflow-y:auto}
-.ep{background:#fff;border-radius:16px;width:min(420px,100%);padding:26px;display:grid;gap:14px;box-shadow:0 24px 64px rgba(0,0,0,.26);animation:emIn .22s cubic-bezier(.2,.8,.2,1)}
+.ep{background:#fff;border-radius:16px;width:min(420px,100%);max-height:calc(100vh - 40px);overflow-y:auto;padding:26px;display:grid;gap:14px;box-shadow:0 24px 64px rgba(0,0,0,.26);animation:emIn .22s cubic-bezier(.2,.8,.2,1)}
+.ep.ep-wide{width:min(540px,100%)}
 .ep-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ep-mark{width:24px;height:24px;color:var(--ink);flex:none}
 .ep-tag{display:inline-flex;align-items:center;gap:6px;width:fit-content;font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:var(--ink);padding:5px 10px;border-radius:99px}
@@ -37,8 +38,12 @@
 .ep h4{font-size:22px;font-weight:700;letter-spacing:-.04em;line-height:1.1}
 .ep-sub{font-size:13px;color:var(--mute);line-height:1.5;margin-top:-6px}
 .ep-lbl{display:grid;gap:6px;font:600 12px Inter,sans-serif;color:var(--ink)}
-.ep input[data-k],.ep .pwd-input{width:100%;font:500 14px Inter,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;outline:0;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
-.ep input[data-k]:focus,.ep .pwd-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(216,248,94,.65)}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ep-grid-3{display:grid;grid-template-columns:1.2fr 1fr .65fr;gap:10px}
+@media(max-width:520px){.ep-grid,.ep-grid-3{grid-template-columns:1fr}}
+.ep input[data-k],.ep textarea[data-k],.ep .pwd-input{width:100%;font:500 14px Inter,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;outline:0;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.ep textarea[data-k]{resize:vertical;min-height:88px;line-height:1.5}
+.ep input[data-k]:focus,.ep textarea[data-k]:focus,.ep .pwd-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(216,248,94,.65)}
 .pwd-wrap{position:relative;display:flex;align-items:center}
 .pwd-wrap .pwd-input{padding-right:64px}
 .pwd-toggle{position:absolute;right:8px;background:none!important;padding:6px 10px!important;font:600 12px Inter,sans-serif!important;color:var(--mute)!important;border-radius:6px!important}
