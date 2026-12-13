@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>madeatblur® — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/design-system.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="293 428 494 494"><path fill="currentColor" d="M786.038 645.094V428.961H663.016C595.071 428.961 539.994 484.038 539.994 551.984V458.862C539.994 442.345 526.611 428.961 510.094 428.961H293.961V551.984C293.961 619.917 349.038 674.994 416.984 674.994H323.862C307.345 674.994 293.961 688.389 293.961 704.894V921.039H416.984C484.917 921.039 539.994 865.962 539.994 798.016V891.138C539.994 907.643 553.389 921.039 569.894 921.039H786.038V798.016C786.038 730.071 730.962 674.994 663.016 674.994H756.138C772.643 674.994 786.038 661.611 786.038 645.094ZM606.732 681.895C579.307 692.432 557.48 714.247 546.931 741.66C546.835 741.959 546.728 742.258 546.584 742.545C545.46 745.057 542.936 746.815 539.994 746.815C537.052 746.815 534.444 744.997 533.356 742.413C533.248 742.186 533.165 741.971 533.093 741.732C522.556 714.283 500.705 692.432 473.256 681.895C473.029 681.823 472.814 681.74 472.598 681.644C469.991 680.556 468.173 677.984 468.173 674.994C468.173 672.004 469.991 669.433 472.598 668.344C472.814 668.248 473.029 668.165 473.256 668.093C500.705 657.556 522.556 635.705 533.093 608.256C533.165 608.017 533.248 607.802 533.356 607.575C534.444 604.991 537.016 603.173 539.994 603.173C542.972 603.173 545.46 604.931 546.584 607.443C546.728 607.73 546.835 608.029 546.931 608.328C557.48 635.741 579.307 657.556 606.732 668.093C606.959 668.165 607.198 668.249 607.413 668.356C610.009 669.445 611.815 672.004 611.815 674.994C611.815 677.984 610.009 680.544 607.413 681.632C607.198 681.74 606.959 681.823 606.732 681.895Z"/></symbol></svg>
+
+<header>
+  <a class="brand" href="#"><i><svg class="mark"><use href="#m"/></svg></i>madeatblur® / Design System</a>
+  <nav><a href="#brand">Brand</a><a href="#color">Color</a><a href="#type">Type</a><a href="#layout">Layout</a><a href="#components">Components</a><a href="#motion">Motion</a><a href="#tokens">Tokens</a></nav>
+</header>
+
+<div class="hero">
+  <h1>Design<br>System</h1>
+  <p>The visual rules behind the madeatblur® portfolio: clean, white, quietly confident, with one sharp pop of lime.</p>
+  <div class="meta"><span>v1.0</span><span>Inter</span><span>Lime + Ink</span><span>Vanilla CSS</span></div>
+</div>
+
+<section class="sec" id="brand"><h2><b>01</b>Brand</h2><div>
+  <h3>Principles</h3>
+  <ul class="r">
+    <li><b>Clean first</b>White space and type carry the design. Remove before adding.</li>
+    <li><b>One accent</b>Lime is a signal, used for hover, active, and highlight, never for body text.</li>
+    <li><b>Work leads</b>The UI stays neutral so the projects are the loudest thing on the page.</li>
+    <li><b>Motion with purpose</b>Every animation confirms an action or reveals content. Nothing decorative.</li>
+  </ul>
+  <h3>Logo mark</h3>
+  <div class="logo-row">
+    <div style="background:var(--lime)"><svg><use href="#m" style="color:var(--ink)"/></svg></div>
+    <div style="background:var(--ink)"><svg><use href="#m" style="color:var(--lime)"/></svg></div>
+    <div style="background:var(--soft)"><svg><use href="#m" style="color:var(--ink)"/></svg></div>
+    <div style="background:#fff;border:1px solid var(--line)"><svg><use href="#m" style="color:var(--ink)"/></svg></div>
+  </div>
+  <p class="n" style="margin-top:14px">Use only Ink or Lime. Keep clear space equal to a quarter of the mark’s width on all sides. Minimum size 20px. Never stretch, outline, or add effects.</p>
+</div></section>
+
+<section class="sec" id="color"><h2><b>02</b>Color</h2><div>
+  <h3>Palette · click to copy</h3>
+  <div class="sw">
+    <button style="background:#D8F85E;color:#212127" data-c="#D8F85E"><span>Accent</span><span><b>Lime</b>#D8F85E<small>Fills, hover, active states</small></span></button>
+    <button style="background:#212127;color:#fff" data-c="#212127"><span>Primary</span><span><b>Ink</b>#212127<small>Text, buttons, dark tiles</small></span></button>
+    <button style="background:#fff;color:#212127;border:1px solid #e6e6e3" data-c="#FFFFFF"><span>Base</span><span><b>White</b>#FFFFFF<small>Page background</small></span></button>
+    <button style="background:#F4F4F2;color:#212127" data-c="#F4F4F2"><span>Surface</span><span><b>Soft</b>#F4F4F2<small>Placeholders, panels</small></span></button>
+    <button style="background:#55555c;color:#fff" data-c="#55555C"><span>Text</span><span><b>Body</b>#55555C<small>Paragraphs, descriptions</small></span></button>
+    <button style="background:#8b8b92;color:#fff" data-c="#8B8B92"><span>Text</span><span><b>Mute</b>#8B8B92<small>Meta, inactive, labels</small></span></button>
+    <button style="background:#e6e6e3;color:#212127" data-c="#E6E6E3"><span>Border</span><span><b>Line</b>#E6E6E3<small>Dividers, hairlines</small></span></button>
+    <button style="background:#E9F9A8;color:#212127" data-c="#E9F9A8"><span>Tint</span><span><b>Pale Lime</b>#E9F9A8<small>Soft accent tiles</small></span></button>
+  </div>
+  <h3>Approved pairings</h3>
+  <div class="pair">
+    <div style="background:var(--lime);color:var(--ink)">Ink on Lime<small>Best contrast</small></div>
+    <div style="background:var(--ink);color:var(--lime)">Lime on Ink<small>Best contrast</small></div>
+    <div style="background:#fff;color:var(--ink)">Ink on White<small>Default</small></div>
+    <div style="background:var(--soft);color:var(--ink)">Ink on Soft<small>Panels</small></div>
+    <div class="no" style="background:#fff">Lime on White<small style="color:var(--ink)">Too low contrast</small></div>
+  </div>
+  <p class="n" style="margin-top:14px">Mute (#8B8B92) is for small meta text only; don’t use it for anything essential.</p>
+</div></section>
+
+<section class="sec" id="type"><h2><b>03</b>Typography</h2><div>
+  <h3>Typeface · Inter (400 / 500 / 600 / 700)</h3>
+  <div class="ty"><div class="t-d">Display</div><code>Hero title<br>700 · clamp(54px,14.5vw,230px)<br>tracking -0.065em · lh 0.9</code></div>
+  <div class="ty"><div class="t-h">Heading</div><code>Section title (h2)<br>700 · clamp(44px,9vw,128px)<br>tracking -0.06em · lh 0.92</code></div>
+  <div class="ty"><div class="t-l">Lead statement for intros and key messages.</div><code>Lead<br>500 · clamp(20px,2.6vw,32px)<br>tracking -0.025em · lh 1.25</code></div>
+  <div class="ty"><div class="t-s">Subheading</div><code>Service / list title<br>600 · clamp(22px,3vw,38px)<br>tracking -0.04em</code></div>
+  <div class="ty"><div class="t-b">Body copy stays calm and readable, in Body gray, never pure black.</div><code>Body<br>400 · 16px · lh 1.4<br>color #55555C</code></div>
+  <div class="ty"><div class="t-c">Caption / label</div><code>Meta, captions, nav<br>500 · 12px · uppercase<br>tracking +0.04em</code></div>
+  <p class="n" style="margin-top:14px">Large type is always tightly tracked (negative letter-spacing). Small type is neutral or slightly open.</p>
+</div></section>
+
+<section class="sec" id="layout"><h2><b>04</b>Layout</h2><div>
+  <h3>Spacing</h3>
+  <div class="sp">
+    <div style="width:4px;height:24px"></div><div style="width:8px;height:24px"></div><div style="width:14px;height:24px"></div><div style="width:20px;height:24px"></div><div style="width:26px;height:24px"></div><div style="width:44px;height:24px"></div>
+  </div>
+  <table style="margin-top:18px"><tr><th>Token</th><th>Value</th><th>Use</th></tr>
+    <tr><td>Gutter</td><td><code>--pad: clamp(20px,4vw,56px)</code></td><td>Side padding of every section</td></tr>
+    <tr><td>Grid gap</td><td><code>4px</code></td><td>Works grid, swatches, tiles (tight, editorial)</td></tr>
+    <tr><td>Section gap</td><td><code>clamp(70px,10vw,140px)</code></td><td>Vertical space between sections</td></tr>
+    <tr><td>Row padding</td><td><code>22–26px</code></td><td>List and service rows</td></tr></table>
+  <h3>Radius</h3>
+  <div class="rd"><div style="border-radius:0">0 · Hairlines</div><div style="border-radius:6px">6px · Tiles, cards</div><div style="border-radius:99px;align-items:center;justify-content:center">Pill · Buttons</div></div>
+  <h3>Grid</h3>
+  <p class="n">Works: 4 columns on desktop, 3 on tablet (≤1000px), 2 on mobile (≤640px). Three view modes: Grid (4/5 thumbs), Masonry (mixed ratios), List (numbered rows). Breakpoint for stacking sections: 760px.</p>
+</div></section>
+
+<section class="sec" id="components"><h2><b>05</b>Components</h2><div>
+  <h3>Buttons</h3>
+  <div class="demo"><button class="pill">Let’s chat</button><a class="mail" href="#components">hello@madeatblur.com <b>↗</b></a></div>
+  <h3>Filters &amp; links</h3>
+  <div class="demo"><div class="lst" id="demoLst"><button class="on">All</button><button>Logo</button><button>Branding</button><button>Illustration</button></div><div class="nl"><a href="#components">Work</a><a href="#components">About</a><a href="#components">Contact</a></div></div>
+  <h3>Work card</h3>
+  <div class="demo"><div class="card"><div class="th"><svg><use href="#m" style="color:var(--ink)"/></svg></div><div class="cp"><h4>Project One</h4><span>Logo design</span></div></div></div>
+  <h3>Service row</h3>
+  <div class="demo" style="padding:8px 28px 28px"><div class="row"><span>01</span><h4>Logo Design</h4><p>Marks, wordmarks, and flexible logo systems.</p></div></div>
+</div></section>
+
+<section class="sec" id="motion"><h2><b>06</b>Motion</h2><div>
+  <table><tr><th>Pattern</th><th>Spec</th><th>Where</th></tr>
+    <tr><td>Hover color swap</td><td><code>.25s</code> ease</td><td>Buttons, links, filters</td></tr>
+    <tr><td>Standard ease</td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>Reveals, card zoom, translate</td></tr>
+    <tr><td>Sweep fill</td><td><code>.5s cubic-bezier(.7,0,.2,1)</code></td><td>Service row lime fill</td></tr>
+    <tr><td>Scroll reveal</td><td><code>.8–.9s</code> fade + 24–34px rise</td><td>Sections, cards</td></tr>
+    <tr><td>Stagger</td><td><code>45ms</code> letters · <code>70ms</code> words · <code>80ms</code> cards</td><td>Hero, headings, works</td></tr>
+    <tr><td>Page intro</td><td>Lime panel + logo spin, <code>1.2s</code></td><td>First load</td></tr>
+    <tr><td>Cursor</td><td>14px dot → 48px (link) → 80px (“View”)</td><td>Desktop only</td></tr></table>
+  <p class="n" style="margin-top:16px">Always respect <code>prefers-reduced-motion</code>: disable loader, marquees, and reveals. Custom cursor only on fine-pointer devices.</p>
+  <h3>Do &amp; don’t</h3>
+  <ul class="r">
+    <li><b>Do</b>Animate transform and opacity only, to keep scrolling smooth.</li>
+    <li><b>Do</b>Dim siblings on hover to focus on one project.</li>
+    <li><b>Don’t</b>Combine more than two effects on one element.</li>
+    <li><b>Don’t</b>Use bounce, shake, or long loops.</li>
+  </ul>
+</div></section>
+
+<section class="sec" id="tokens"><h2><b>07</b>Tokens</h2><div>
+  <pre><button class="cp-btn" id="cpb">Copy</button><code id="tk">:root{
+  <i>/* color */</i>
+  --lime:#D8F85E; --ink:#212127; --bg:#FFFFFF;
+  --soft:#F4F4F2; --mute:#8B8B92; --line:#E6E6E3; --body:#55555C;
+
+  <i>/* layout */</i>
+  --pad:clamp(20px,4vw,56px);
+  --radius:6px; --radius-pill:99px; --gap:4px;
+
+  <i>/* type */</i>
+  --font:Inter,system-ui,sans-serif;
+  --track-display:-.065em; --track-heading:-.06em; --track-lead:-.025em;
+
+  <i>/* motion */</i>
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-sweep:cubic-bezier(.7,0,.2,1);
+  --t-fast:.25s; --t-base:.5s; --t-reveal:.9s;
+}</code></pre>
+</div></section>
+
+<footer><span>madeatblur® Design System v1.0</span><span>© 2026</span></footer>
+
+<script src="js/design-system.js"></script>
+</body>
+</html>
