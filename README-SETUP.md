@@ -1,19 +1,20 @@
-# madeatblur® — Setup (Single-Site Admin on Cloudflare Pages)
+# madeatblur® — Setup (Cloudflare Pages)
 
 Folder layout
-  index.html                 public website + integrated admin login/upload
+  index.html                 public portfolio website
+  project.html               full-page project detail / case study view (css/project.css, js/project.js)
+  admin/                     clean full-page admin login & project manager (index.html, admin.css, admin.js) -> /admin
   css/style.css              website styles
   js/projects.js             sample projects (shown until real projects are saved)
   js/main.js                 renders Works + filters
   js/effects.js              animations, cursor, loader
-  js/edit.js, css/edit.css   admin login modal & project upload mode (loaded only when needed)
   design-system.html         style guide (css/design-system.css, js/design-system.js)
-  functions/                 backend: api/login, api/logout, api/projects, api/upload, media/ (R2)
+  functions/                 backend: api/login, api/logout, api/projects, api/upload, media/ (R2 or KV fallback)
   assets/, img/              logo files, optional static images
 
-## 1. Create storage (Cloudflare dashboard, free tier)
-- R2 Object Storage -> Create bucket, e.g. "madeatblur-images"
+## 1. Storage (Cloudflare dashboard, free tier)
 - Workers & Pages -> KV -> Create namespace, e.g. "madeatblur-data"
+- Optional: R2 Object Storage -> Create bucket, e.g. "madeatblur-images" (if R2 is not bound, uploaded images automatically store in KV `PORTFOLIO`).
 
 ## 2. Deploy WITH functions
 Drag-and-drop upload does not build the /functions folder. Use one of:
@@ -23,25 +24,10 @@ Drag-and-drop upload does not build the /functions folder. Use one of:
 
 ## 3. Bindings + password (Pages project -> Settings)
 - Bindings -> Add -> KV namespace:  variable name  PORTFOLIO   -> your KV namespace
-- Bindings -> Add -> R2 bucket:     variable name  IMAGES      -> your bucket
+- Optional Bindings -> Add -> R2 bucket: variable name IMAGES -> your bucket
 - Variables and Secrets -> add a secret  ADMIN_PASSWORD  (use a long, unique password)
-Apply to Production, then redeploy once so the bindings take effect.
-(Menu names can differ slightly; the variable names above must match exactly.)
+Apply to Production (and Preview if desired), then redeploy once so the bindings take effect.
 
-## 4. Use it: Admin login on the website
-Open your site and sign in as admin in any of these ways:
-  - click the "Admin" link in the footer
-  - open yourdomain.com/#login (or /#admin, /#edit, /admin)
-  - press Ctrl/Cmd + Shift + E
-  - triple-click "© 2026 madeatblur®" in the footer
-Enter your admin password once (stored in an HttpOnly signed session cookie for 7 days until you click "Sign out").
-In Admin mode:
-  - Click "+ Upload project" to upload an image (drag & drop or file picker), set title, category, description, and card color, then click "Publish project".
-  - Click any project card to edit it, or hover a card to reorder (↑ / ↓) or delete (✕).
-  - Changes save directly to Cloudflare KV and go live on the website immediately.
-The public site shows your uploaded projects right away. Until you publish a project, it shows the sample ones.
-
-## Notes
-- Only admin can sign in; there is no public user registration.
-- Without ADMIN_PASSWORD set, login, saving, and uploading are blocked (fails closed).
-- Images are resized to max 1600px and converted to WebP in the browser before upload (GIFs keep animation).
+## 4. Use it
+- Public visitors can click any project card in **Works** to open its dedicated detail page (`project.html?i=...`) showing Role, Client, Deliverables, Year, Brief & Overview, and Prev/Next navigation.
+- Click **Admin** in the footer (or open `/admin` or press `Ctrl/Cmd + Shift + E`) to sign in on the dedicated Admin page, upload images, fill Role/Client/Year/Deliverables/Brief, reorder, or delete projects.
