@@ -44,9 +44,9 @@ function buildPixels(){
       pxWrap.append(el);
       const rnd=hash2d(r,c);
       const rowBase=(rows-1-r)/(rows-1); // 0 at bottom row, 1 at top row
-      const accent=rnd>.72?"#D8F85E":rnd>.48?"#2a2a34":rnd>.28?"#e8e8e4":"#ffffff";
-      // Threshold where this square dissolves to solid white as user scrolls
-      const flipAt=Math.min(.96,Math.max(.04,rowBase*.62+rnd*.36));
+      const accent=rnd>.7?"#D8F85E":rnd>.46?"#2a2a34":rnd>.24?"#e8e8e4":"#ffffff";
+      // Stay full dark at scroll=0; pixel wave starts as soon as user scrolls
+      const flipAt=Math.min(.98,Math.max(.22,.22+rowBase*.52+rnd*.24));
       pxCells.push({el,r,rnd,accent,flipAt,last:""});
     }
   }
@@ -75,16 +75,12 @@ let ly=0,v=0;
     for(let i=0;i<pxCells.length;i++){
       const cell=pxCells[i];
       let bg="transparent";
-      if(sp>=cell.flipAt){
-        bg="#ffffff";
-      }else if(sp>=cell.flipAt-.16){
-        bg=cell.accent;
-      }else if(cell.r===3){
-        bg=cell.rnd>.32?"#ffffff":cell.rnd>.14?"#D8F85E":"transparent";
-      }else if(cell.r===2){
-        bg=cell.rnd>.72?"#ffffff":cell.rnd>.56?"#D8F85E":cell.rnd>.42?"#24242c":"transparent";
-      }else if(cell.r===1){
-        bg=cell.rnd>.9?"#ffffff":cell.rnd>.8?"#D8F85E":cell.rnd>.66?"#24242c":"transparent";
+      if(sp>.005){
+        if(sp>=cell.flipAt){
+          bg="#ffffff";
+        }else if(sp>=cell.flipAt-.21){
+          bg=cell.accent;
+        }
       }
       if(cell.last!==bg){cell.el.style.backgroundColor=bg;cell.last=bg;}
     }

@@ -15,7 +15,7 @@ nav a::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:0;
 header.on-dark nav a::after{background:var(--lime)}
 nav a:hover::after{width:100%}
 /* hero */
-.hero{position:relative;min-height:clamp(540px,92svh,900px);background:var(--dark);color:#fff;padding:clamp(140px,28vh,270px) var(--pad) clamp(150px,22vh,220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.hero{position:relative;min-height:100svh;background:var(--dark);color:#fff;padding:clamp(140px,28vh,260px) var(--pad) clamp(110px,16vh,170px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .hero-inner{width:100%;max-width:1280px;margin:0 auto;will-change:transform,opacity}
 .title{font-size:clamp(48px,13.5vw,210px);font-weight:700;letter-spacing:-.065em;line-height:.9;margin:0 auto;white-space:nowrap;color:#fff}
 .title sup{font-size:.22em;letter-spacing:0;vertical-align:top;position:relative;top:.35em;margin-left:.08em}
