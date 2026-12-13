@@ -227,8 +227,8 @@ function renderEditor(index) {
   const isNew = index < 0;
   const baseColor = COL[list.length % COL.length];
   const draft = isNew
-    ? { title: "", cat: "", meta: "", img: "", bg: baseColor[0], fg: baseColor[1], role: "", client: "", year: String(new Date().getFullYear()), deliverables: "", brief: "", link: "" }
-    : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index] };
+    ? { title: "", cat: "", meta: "", img: "", gallery: [], bg: baseColor[0], fg: baseColor[1], role: "", client: "", year: String(new Date().getFullYear()), deliverables: "", brief: "", link: "" }
+    : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index], gallery: Array.isArray(list[index].gallery) ? [...list[index].gallery] : [] };
 
   const cats = [...new Set(["Logo", "Branding", "Illustration", "Graphic", ...list.map(x => x.cat).filter(Boolean)])];
   const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "Art Director", ...list.map(x => x.role).filter(Boolean)])];
@@ -268,6 +268,15 @@ function renderEditor(index) {
         <label class="lbl"><span>Deliverables</span><input class="inp" data-k="deliverables" placeholder="e.g. Logo System, Guidelines, Packaging" maxlength="200" value="${esc(draft.deliverables)}"></label>
         <label class="lbl"><span>Brief &amp; Overview</span><textarea class="ta" data-k="brief" maxlength="2000" placeholder="Explain the project brief, concept, and design approach…">${esc(draft.brief)}</textarea></label>
         <label class="lbl"><span>External link (optional)</span><input class="inp" data-k="link" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.link)}"></label>
+        <div class="gal-box">
+          <div class="lbl"><span>Gallery images (optional)</span></div>
+          <label class="gal-drop" id="gal-drop">
+            <span id="gal-label">+ Add gallery images</span>
+            <small>Select or drop multiple JPG, PNG, WebP, GIF</small>
+            <input type="file" id="gal-in" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          </label>
+          <div class="gal-grid" id="gal-grid"></div>
+        </div>
         <datalist id="ecats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
         <datalist id="eroles">${roles.map(r => `<option value="${esc(r)}">`).join("")}</datalist>
         <div class="err" id="ed-err" role="alert"></div>
@@ -283,6 +292,10 @@ function renderEditor(index) {
   const drop = document.getElementById("drop");
   const fileIn = document.getElementById("file-in");
   const rmBtn = document.getElementById("drop-rm");
+  const galDrop = document.getElementById("gal-drop");
+  const galIn = document.getElementById("gal-in");
+  const galGrid = document.getElementById("gal-grid");
+  const galLabel = document.getElementById("gal-label");
   const errEl = document.getElementById("ed-err");
   const saveBtn = document.getElementById("save-btn");
   let uploading = false;
@@ -302,46 +315,92 @@ function renderEditor(index) {
       hint.className = "drop-hint";
       hint.innerHTML = uploading
         ? "<span>Uploading image…</span><small>Converting &amp; saving</small>"
-        : "<span>+ Drop or click to upload image</span><small>JPG, PNG, WebP, or GIF (max 8MB)</small>";
+        : "<span>+ Drop or click for cover image</span><small>JPG, PNG, WebP, or GIF (max 8MB)</small>";
       drop.append(hint);
       rmBtn.hidden = true;
     }
   }
+
+  function paintGallery() {
+    galGrid.innerHTML = draft.gallery.map((src, idx) => `
+      <div class="gal-item" data-gi="${idx}">
+        <img src="${esc(src)}" alt="Gallery ${idx + 1}">
+        <div class="gal-acts">
+          <button type="button" data-ga="lt" title="Move left"${idx === 0 ? " disabled" : ""}>←</button>
+          <button type="button" data-ga="rt" title="Move right"${idx === draft.gallery.length - 1 ? " disabled" : ""}>→</button>
+          <button type="button" data-ga="rm" title="Remove">✕</button>
+        </div>
+      </div>`).join("");
+  }
+
   paintDrop();
+  paintGallery();
+
+  async function uploadImageFile(f) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+      throw new Error("Unsupported file type. Use JPG, PNG, WebP, or GIF.");
+    }
+    const blob = await shrink(f);
+    const r = await fetch("/api/upload", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": blob.type || f.type },
+      body: blob
+    });
+    if (r.status === 401) {
+      const err = new Error("Session expired.");
+      err.auth = true;
+      throw err;
+    }
+    if (!r.ok) {
+      throw new Error((await r.text().catch(() => "")) || "Image upload failed.");
+    }
+    return (await r.json()).url;
+  }
 
   async function handleFile(f) {
     if (!f) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
-      errEl.textContent = "Unsupported file type. Use JPG, PNG, WebP, or GIF.";
-      return;
-    }
     errEl.textContent = "";
     uploading = true;
     saveBtn.disabled = true;
     paintDrop();
     try {
-      const blob = await shrink(f);
-      const r = await fetch("/api/upload", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": blob.type || f.type },
-        body: blob
-      });
-      if (r.status === 401) {
-        renderLogin("Session expired. Please sign in again.");
-        return;
-      }
-      if (!r.ok) {
-        errEl.textContent = (await r.text().catch(() => "")) || "Image upload failed.";
-        return;
-      }
-      draft.img = (await r.json()).url;
-    } catch {
-      errEl.textContent = "Upload failed — check connection.";
+      draft.img = await uploadImageFile(f);
+    } catch (err) {
+      if (err.auth) { renderLogin("Session expired. Please sign in again."); return; }
+      errEl.textContent = err.message || "Upload failed — check connection.";
     } finally {
       uploading = false;
       saveBtn.disabled = false;
       paintDrop();
+    }
+  }
+
+  async function handleGalleryFiles(fileList) {
+    const files = [...(fileList || [])];
+    if (!files.length) return;
+    if (draft.gallery.length + files.length > 20) {
+      errEl.textContent = "Maximum 20 gallery images per project.";
+      return;
+    }
+    errEl.textContent = "";
+    uploading = true;
+    saveBtn.disabled = true;
+    try {
+      for (let idx = 0; idx < files.length; idx++) {
+        galLabel.textContent = `Uploading ${idx + 1}/${files.length}…`;
+        const url = await uploadImageFile(files[idx]);
+        draft.gallery.push(url);
+        paintGallery();
+      }
+    } catch (err) {
+      if (err.auth) { renderLogin("Session expired. Please sign in again."); return; }
+      errEl.textContent = err.message || "Gallery upload failed.";
+    } finally {
+      uploading = false;
+      saveBtn.disabled = false;
+      galLabel.textContent = "+ Add gallery images";
+      galIn.value = "";
     }
   }
 
@@ -355,6 +414,25 @@ function renderEditor(index) {
     if (f) handleFile(f);
   });
   rmBtn.onclick = () => { draft.img = ""; fileIn.value = ""; paintDrop(); };
+
+  galIn.addEventListener("change", e => handleGalleryFiles(e.target.files));
+  galDrop.addEventListener("dragover", e => { e.preventDefault(); galDrop.classList.add("drag"); });
+  galDrop.addEventListener("dragleave", () => galDrop.classList.remove("drag"));
+  galDrop.addEventListener("drop", e => {
+    e.preventDefault();
+    galDrop.classList.remove("drag");
+    handleGalleryFiles(e.dataTransfer?.files);
+  });
+  galGrid.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-ga]");
+    if (!btn) return;
+    const gi = +btn.closest(".gal-item").dataset.gi;
+    const ga = btn.dataset.ga;
+    if (ga === "rm") draft.gallery.splice(gi, 1);
+    else if (ga === "lt" && gi > 0) [draft.gallery[gi - 1], draft.gallery[gi]] = [draft.gallery[gi], draft.gallery[gi - 1]];
+    else if (ga === "rt" && gi < draft.gallery.length - 1) [draft.gallery[gi + 1], draft.gallery[gi]] = [draft.gallery[gi], draft.gallery[gi + 1]];
+    paintGallery();
+  });
 
   app.querySelectorAll(".sw").forEach(sw => {
     sw.onclick = () => {
@@ -375,7 +453,7 @@ function renderEditor(index) {
   document.getElementById("ed-form").onsubmit = async e => {
     e.preventDefault();
     if (uploading) return;
-    if (!draft.title.trim() && !draft.img) {
+    if (!draft.title.trim() && !draft.img && !draft.gallery.length) {
       errEl.textContent = "Add a project title or upload an image first.";
       return;
     }

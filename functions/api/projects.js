@@ -40,6 +40,9 @@ export async function onRequestPut({ request, env }) {
     cat: str(p.cat, 40),
     meta: str(p.meta, 100),
     img: str(p.img, 200),
+    gallery: Array.isArray(p.gallery)
+      ? p.gallery.map(u => str(u, 200)).filter(Boolean).slice(0, 20)
+      : [],
     bg: str(p.bg, 9),
     fg: str(p.fg, 9),
     role: str(p.role, 100),

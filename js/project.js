@@ -23,6 +23,7 @@ function renderDetail(list) {
 
   const ext = safeHref(p.link);
   const briefText = p.brief || p.meta || "";
+  const gallery = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
   const prevIdx = (idx - 1 + list.length) % list.length;
   const nextIdx = (idx + 1) % list.length;
   const showNav = list.length > 1;
@@ -37,7 +38,7 @@ function renderDetail(list) {
 
     ${specs.length ? `<div class="pd-specs">${specs.join("")}</div>` : ""}
 
-    <div class="pd-media" style="background:${esc(p.bg || "#F4F4F2")};color:${esc(p.fg || "#212127")}">
+    <div class="pd-media${p.img ? "" : " is-empty"}" style="background:${esc(p.bg || "#F4F4F2")};color:${esc(p.fg || "#212127")}">
       ${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.title || "Project image")}">` : `<svg class="mark"><use href="#m"/></svg>`}
     </div>
 
@@ -48,6 +49,11 @@ function renderDetail(list) {
           ${briefText ? `<p>${esc(briefText)}</p>` : ""}
           ${ext ? `<a class="pd-ext" href="${esc(ext)}" target="_blank" rel="noopener noreferrer">View project ↗</a>` : ""}
         </div>
+      </div>` : ""}
+
+    ${gallery.length ? `
+      <div class="pd-gallery">
+        ${gallery.map((src, n) => `<figure><img src="${esc(src)}" alt="${esc(p.title || "Project")} — ${n + 2}" loading="lazy"></figure>`).join("")}
       </div>` : ""}
 
     ${showNav ? `
