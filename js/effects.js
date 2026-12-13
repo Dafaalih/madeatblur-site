@@ -33,8 +33,8 @@ function hash2d(r,c){
 }
 function buildPixels(){
   if(!pxWrap)return;
-  const cols=innerWidth<640?11:innerWidth<1000?16:22;
-  const rows=4;
+  const cols=innerWidth<640?12:innerWidth<1000?18:26;
+  const rows=3;
   pxWrap.style.gridTemplateColumns=`repeat(${cols},1fr)`;
   pxWrap.innerHTML="";
   pxCells=[];
@@ -46,7 +46,7 @@ function buildPixels(){
       const rowBase=(rows-1-r)/(rows-1); // 0 at bottom row, 1 at top row
       const accent=rnd>.7?"#D8F85E":rnd>.46?"#2a2a34":rnd>.24?"#e8e8e4":"#ffffff";
       // Stay full dark at scroll=0; pixel wave starts as soon as user scrolls
-      const flipAt=Math.min(.98,Math.max(.22,.22+rowBase*.52+rnd*.24));
+      const flipAt=Math.min(.95,Math.max(.18,.18+rowBase*.52+rnd*.24));
       pxCells.push({el,r,rnd,accent,flipAt,last:""});
     }
   }
@@ -78,7 +78,7 @@ let ly=0,v=0;
       if(sp>.005){
         if(sp>=cell.flipAt){
           bg="#ffffff";
-        }else if(sp>=cell.flipAt-.21){
+        }else if(sp>=cell.flipAt-.17){
           bg=cell.accent;
         }
       }
