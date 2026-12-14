@@ -7,6 +7,12 @@ const J = (d, s = 200) =>
   });
 
 const str = (v, n) => String(v ?? "").slice(0, n);
+const num = (v, min, max, fallback) => {
+  if (v === null || v === undefined || v === "") return fallback;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
+};
 const safeUrl = v => {
   const s = String(v ?? "").trim().slice(0, 300);
   if (!s) return "";
@@ -40,6 +46,9 @@ export async function onRequestPut({ request, env }) {
     cat: str(p.cat, 40),
     meta: str(p.meta, 100),
     img: str(p.img, 200),
+    imgX: num(p.imgX, 0, 100, 50),
+    imgY: num(p.imgY, 0, 100, 50),
+    imgZoom: num(p.imgZoom, 1, 2.5, 1),
     gallery: Array.isArray(p.gallery)
       ? p.gallery.map(u => str(u, 200)).filter(Boolean).slice(0, 20)
       : [],

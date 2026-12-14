@@ -49,7 +49,7 @@ h2{font-size:clamp(44px,9vw,128px);font-weight:700;letter-spacing:-.06em;line-he
 .card.hide{display:none}
 .thumb{aspect-ratio:4/5;border-radius:6px;overflow:hidden;display:grid;place-items:center;transition:transform .4s}
 .card:hover .thumb{transform:scale(.97)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:var(--ix,50%) var(--iy,50%);transform-origin:var(--ix,50%) var(--iy,50%);transform:scale(var(--iz,1));display:block;-webkit-user-drag:none}
 .thumb .mark{width:38%;height:auto}
 .card h3{font-size:15px;font-weight:700;letter-spacing:.01em;text-transform:uppercase;margin-top:14px}
 .card p{font-size:13px;color:var(--mute);margin-top:2px}
@@ -123,7 +123,7 @@ h2.in .w i{transform:none}
 .card.in{animation:up .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*.08s)}
 .track:hover .card:not(:hover){opacity:.4}
 .thumb{transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.thumb img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.card:hover .thumb img{transform:scale(1.07)}
+.thumb img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.card:hover .thumb img{transform:scale(calc(var(--iz,1) * 1.07))}
 .thumb .mark{transition:transform .8s cubic-bezier(.2,.8,.2,1)}.card:hover .thumb .mark{transform:rotate(90deg) scale(1.1)}
 .card h3{display:inline-block;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .45s}
 .card:hover h3{background-size:100% 2px}

@@ -2,6 +2,12 @@ const COL = [["#D8F85E", "#212127"], ["#212127", "#D8F85E"], ["#F4F4F2", "#21212
 const app = document.getElementById("app");
 const logoutBtn = document.getElementById("logout-btn");
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (v, min, max, fallback) => {
+  if (v === null || v === undefined || v === "") return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+const imgVars = p => `--ix:${clamp(p.imgX, 0, 100, 50)}%;--iy:${clamp(p.imgY, 0, 100, 50)}%;--iz:${clamp(p.imgZoom, 1, 2.5, 1)}`;
 
 // Clean up any legacy raw password left in localStorage.
 try { localStorage.removeItem("mab_k"); } catch {}
@@ -177,7 +183,7 @@ function renderList() {
         return `
           <div class="row" data-i="${i}">
             <div class="row-th" style="background:${esc(p.bg || "#F4F4F2")};color:${esc(p.fg || "#212127")}">
-              ${p.img ? `<img src="${esc(p.img)}" alt="">` : `<svg class="mark"><use href="#m"/></svg>`}
+              ${p.img ? `<img src="${esc(p.img)}" style="${imgVars(p)}" alt="">` : `<svg class="mark"><use href="#m"/></svg>`}
             </div>
             <div class="row-info">
               <h3>${esc(p.title) || "Untitled"}</h3>
@@ -227,8 +233,8 @@ function renderEditor(index) {
   const isNew = index < 0;
   const baseColor = COL[list.length % COL.length];
   const draft = isNew
-    ? { title: "", cat: "", meta: "", img: "", gallery: [], bg: baseColor[0], fg: baseColor[1], role: "", client: "", year: String(new Date().getFullYear()), deliverables: "", brief: "", link: "" }
-    : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index], gallery: Array.isArray(list[index].gallery) ? [...list[index].gallery] : [] };
+    ? { title: "", cat: "", meta: "", img: "", imgX: 50, imgY: 50, imgZoom: 1, gallery: [], bg: baseColor[0], fg: baseColor[1], role: "", client: "", year: String(new Date().getFullYear()), deliverables: "", brief: "", link: "" }
+    : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index], imgX: clamp(list[index].imgX, 0, 100, 50), imgY: clamp(list[index].imgY, 0, 100, 50), imgZoom: clamp(list[index].imgZoom, 1, 2.5, 1), gallery: Array.isArray(list[index].gallery) ? [...list[index].gallery] : [] };
 
   const cats = [...new Set(["Logo", "Branding", "Illustration", "Graphic", ...list.map(x => x.cat).filter(Boolean)])];
   const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "Art Director", ...list.map(x => x.role).filter(Boolean)])];
@@ -243,10 +249,23 @@ function renderEditor(index) {
     <form class="ed-grid" id="ed-form" novalidate>
       <div class="ed-side">
         <div class="drop-wrap">
-          <label class="drop" id="drop" style="background:${esc(draft.bg || "#D8F85E")};color:${esc(draft.fg || "#212127")}">
+          <div class="drop" id="drop" style="background:${esc(draft.bg || "#D8F85E")};color:${esc(draft.fg || "#212127")}">
             <input type="file" id="file-in" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-          </label>
-          <button type="button" class="drop-rm" id="drop-rm" title="Remove image" hidden>✕</button>
+          </div>
+          <div class="drop-acts" id="drop-acts" hidden>
+            <button type="button" class="drop-act" id="drop-chg">Change</button>
+            <button type="button" class="drop-act drop-rm" id="drop-rm" title="Remove image">✕</button>
+          </div>
+        </div>
+        <div class="crop-ctrl" id="crop-ctrl" hidden>
+          <div class="crop-head">
+            <span>Drag preview to adjust crop</span>
+            <strong id="zoom-val">1.0×</strong>
+          </div>
+          <div class="crop-row">
+            <input type="range" id="zoom-in" min="1" max="2.5" step="0.05" value="${draft.imgZoom}">
+            <button type="button" class="crop-reset" id="crop-reset">Reset</button>
+          </div>
         </div>
         <div class="swatches">
           <span>Card color</span>
@@ -291,7 +310,13 @@ function renderEditor(index) {
 
   const drop = document.getElementById("drop");
   const fileIn = document.getElementById("file-in");
+  const dropActs = document.getElementById("drop-acts");
+  const chgBtn = document.getElementById("drop-chg");
   const rmBtn = document.getElementById("drop-rm");
+  const cropCtrl = document.getElementById("crop-ctrl");
+  const zoomIn = document.getElementById("zoom-in");
+  const zoomVal = document.getElementById("zoom-val");
+  const cropReset = document.getElementById("crop-reset");
   const galDrop = document.getElementById("gal-drop");
   const galIn = document.getElementById("gal-in");
   const galGrid = document.getElementById("gal-grid");
@@ -300,16 +325,36 @@ function renderEditor(index) {
   const saveBtn = document.getElementById("save-btn");
   let uploading = false;
 
+  function applyCropStyle() {
+    const x = Math.round(clamp(draft.imgX, 0, 100, 50) * 100) / 100;
+    const y = Math.round(clamp(draft.imgY, 0, 100, 50) * 100) / 100;
+    const z = Math.round(clamp(draft.imgZoom, 1, 2.5, 1) * 100) / 100;
+    draft.imgX = x;
+    draft.imgY = y;
+    draft.imgZoom = z;
+    const img = drop.querySelector("img");
+    if (img) {
+      img.style.setProperty("--ix", `${x}%`);
+      img.style.setProperty("--iy", `${y}%`);
+      img.style.setProperty("--iz", String(z));
+    }
+    zoomIn.value = String(z);
+    zoomVal.textContent = `${z.toFixed(2).replace(/\.?0+$/, "")}×`;
+  }
+
   function paintDrop() {
     drop.style.background = draft.bg || "#D8F85E";
     drop.style.color = draft.fg || "#212127";
+    drop.classList.toggle("has-img", Boolean(draft.img));
     drop.querySelectorAll("img,.drop-hint").forEach(el => el.remove());
     if (draft.img) {
       const img = document.createElement("img");
       img.src = draft.img;
       img.alt = draft.title || "Preview";
       drop.append(img);
-      rmBtn.hidden = false;
+      dropActs.hidden = false;
+      cropCtrl.hidden = false;
+      applyCropStyle();
     } else {
       const hint = document.createElement("div");
       hint.className = "drop-hint";
@@ -317,7 +362,8 @@ function renderEditor(index) {
         ? "<span>Uploading image…</span><small>Converting &amp; saving</small>"
         : "<span>+ Drop or click for cover image</span><small>JPG, PNG, WebP, or GIF (max 8MB)</small>";
       drop.append(hint);
-      rmBtn.hidden = true;
+      dropActs.hidden = true;
+      cropCtrl.hidden = true;
     }
   }
 
@@ -366,6 +412,9 @@ function renderEditor(index) {
     paintDrop();
     try {
       draft.img = await uploadImageFile(f);
+      draft.imgX = 50;
+      draft.imgY = 50;
+      draft.imgZoom = 1;
     } catch (err) {
       if (err.auth) { renderLogin("Session expired. Please sign in again."); return; }
       errEl.textContent = err.message || "Upload failed — check connection.";
@@ -405,6 +454,50 @@ function renderEditor(index) {
   }
 
   fileIn.addEventListener("change", e => { const f = e.target.files?.[0]; if (f) handleFile(f); });
+  drop.addEventListener("click", () => { if (!draft.img && !uploading) fileIn.click(); });
+  chgBtn.onclick = () => { if (!uploading) fileIn.click(); };
+  rmBtn.onclick = () => { draft.img = ""; draft.imgX = 50; draft.imgY = 50; draft.imgZoom = 1; fileIn.value = ""; paintDrop(); };
+
+  let pan = null;
+  drop.addEventListener("pointerdown", e => {
+    if (!draft.img || e.button !== 0) return;
+    drop.setPointerCapture(e.pointerId);
+    drop.classList.add("panning");
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, ix: draft.imgX, iy: draft.imgY };
+  });
+  drop.addEventListener("pointermove", e => {
+    if (!pan || e.pointerId !== pan.id) return;
+    const rect = drop.getBoundingClientRect();
+    const scale = 100 / Math.max(120, rect.width * draft.imgZoom);
+    draft.imgX = clamp(pan.ix - (e.clientX - pan.x) * scale, 0, 100, 50);
+    draft.imgY = clamp(pan.iy - (e.clientY - pan.y) * scale, 0, 100, 50);
+    applyCropStyle();
+  });
+  const endPan = e => {
+    if (!pan || e.pointerId !== pan.id) return;
+    pan = null;
+    drop.classList.remove("panning");
+  };
+  drop.addEventListener("pointerup", endPan);
+  drop.addEventListener("pointercancel", endPan);
+  drop.addEventListener("wheel", e => {
+    if (!draft.img) return;
+    e.preventDefault();
+    draft.imgZoom = clamp(draft.imgZoom - e.deltaY * 0.0015, 1, 2.5, 1);
+    applyCropStyle();
+  }, { passive: false });
+
+  zoomIn.addEventListener("input", () => {
+    draft.imgZoom = clamp(zoomIn.value, 1, 2.5, 1);
+    applyCropStyle();
+  });
+  cropReset.onclick = () => {
+    draft.imgX = 50;
+    draft.imgY = 50;
+    draft.imgZoom = 1;
+    applyCropStyle();
+  };
+
   drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
   drop.addEventListener("drop", e => {
@@ -413,7 +506,6 @@ function renderEditor(index) {
     const f = e.dataTransfer?.files?.[0];
     if (f) handleFile(f);
   });
-  rmBtn.onclick = () => { draft.img = ""; fileIn.value = ""; paintDrop(); };
 
   galIn.addEventListener("change", e => handleGalleryFiles(e.target.files));
   galDrop.addEventListener("dragover", e => { e.preventDefault(); galDrop.classList.add("drag"); });
