@@ -3,28 +3,72 @@ const rep = (arr,n)=>Array.from({length:n},()=>arr).flat();
 $("#mq").innerHTML = rep(DISCIPLINES,6).map(t=>`<span>${t}</span>`).join("");
 $("#say").innerHTML = rep(["Say hi!","Let’s talk!","Say hi!","Let’s talk!"],2).map(t=>`<span>${t}</span>`).join("");
 
-let isSample=true;
+let isSample=true, workCat="All", workView="grid", workPage=0;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=(v,a,b,d)=>{if(v===null||v===undefined||v==="")return d;const n=Number(v);return Number.isFinite(n)?Math.min(b,Math.max(a,n)):d;};
 const imgStyle=p=>`--ix:${num(p.imgX,0,100,50)}%;--iy:${num(p.imgY,0,100,50)}%;--iz:${num(p.imgZoom,1,2.5,1)}`;
-const track=$("#track"), chips=$("#chips");
+const track=$("#track"), chips=$("#chips"), wpag=$("#work-pag");
+
 function renderWorks(){
-track.innerHTML = PROJECTS.map((p,i)=>`
-  <a class="card" href="project.html?i=${i}" data-i="${i}" data-cat="${esc(p.cat)}" draggable="false">
-    <div class="thumb" style="background:${p.bg||'#F4F4F2'};color:${p.fg||'#212127'}">
-      ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" style="${imgStyle(p)}" loading="lazy" draggable="false">`:`<svg class="mark"><use href="#m"/></svg>`}
-    </div>
-    <div class="cap"><h3>${esc(p.title)||"Untitled"}</h3><p>${esc(p.meta)}</p></div>
-  </a>`).join("");
-const cats=["All",...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];
-chips.innerHTML = cats.map((c,i)=>`<button class="chip${i?"":" on"}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  const cats=["All",...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];
+  if(!cats.includes(workCat))workCat="All";
+  chips.innerHTML = cats.map(c=>`<button class="chip${c===workCat?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+
+  const filtered=PROJECTS.map((p,i)=>({p,i})).filter(x=>workCat==="All"||x.p.cat===workCat);
+  const limit=workView==="list"?5:8;
+  const totalPages=Math.max(1,Math.ceil(filtered.length/limit));
+  if(workPage>=totalPages)workPage=totalPages-1;
+  const start=workPage*limit;
+  const pageItems=filtered.slice(start,start+limit);
+
+  track.style.counterReset=`n ${start}`;
+  track.innerHTML = pageItems.map(({p,i})=>`
+    <a class="card" href="project.html?i=${i}" data-i="${i}" data-cat="${esc(p.cat)}" draggable="false">
+      <div class="thumb" style="background:${p.bg||'#F4F4F2'};color:${p.fg||'#212127'}">
+        ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" style="${imgStyle(p)}" loading="lazy" draggable="false">`:`<svg class="mark"><use href="#m"/></svg>`}
+      </div>
+      <div class="cap"><h3>${esc(p.title)||"Untitled"}</h3><p>${esc(p.meta)}</p></div>
+    </a>`).join("");
+
+  if(wpag){
+    wpag.hidden=totalPages<=1;
+    if(totalPages>1){
+      wpag.innerHTML=`
+        <span class="wpag-info">${String(workPage+1).padStart(2,"0")} / ${String(totalPages).padStart(2,"0")}</span>
+        <div class="wpag-btns">
+          <button type="button" data-wp="prev"${workPage===0?" disabled":""}>← Prev</button>
+          <button type="button" class="pri" data-wp="next"${workPage>=totalPages-1?" disabled":""}>Next →</button>
+        </div>`;
+    }else{
+      wpag.innerHTML="";
+    }
+  }
 }
 renderWorks();
+
+function refreshWorkCards(scrollTop){
+  renderWorks();
+  if(typeof observeCards==="function")observeCards();
+  if(typeof replay==="function")replay();
+  if(scrollTop)$("#work")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setWorkView(v){
+  workView=v;
+  workPage=0;
+  track.className="track "+v;
+  refreshWorkCards(false);
+}
+
 chips.addEventListener("click",e=>{
   const b=e.target.closest(".chip"); if(!b) return;
-  chips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
-  track.querySelectorAll(".card").forEach(c=>c.classList.toggle("hide",b.dataset.c!=="All"&&c.dataset.cat!==b.dataset.c));
-  replay();
+  workCat=b.dataset.c;
+  workPage=0;
+  refreshWorkCards(false);
+});
+wpag?.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-wp]"); if(!b||b.disabled) return;
+  workPage+=b.dataset.wp==="next"?1:-1;
+  refreshWorkCards(true);
 });
 
 /* keyboard / hash shortcut to admin page */

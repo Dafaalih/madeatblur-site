@@ -179,6 +179,15 @@ h2.in .w i{transform:none}
 .list .card h3{margin-top:0;font-size:clamp(20px,3vw,36px);text-transform:none;letter-spacing:-.04em;font-weight:600;transition:background-size .45s,transform .45s}
 .list .card:hover h3{transform:translateX(16px)}
 .list .card p{margin-top:0;font-size:14px;text-align:left}
+.wpag{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px var(--pad) 0}
+.wpag[hidden]{display:none}
+.wpag-info{font-size:12px;font-weight:500;color:var(--mute)}
+.wpag-btns{display:flex;gap:8px}
+.wpag-btns button{font:600 13px Inter,sans-serif;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:10px 18px;cursor:pointer;transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.wpag-btns button:hover:not(:disabled){background:var(--ink);color:#fff}
+.wpag-btns button.pri{background:var(--ink);color:#fff}
+.wpag-btns button.pri:hover:not(:disabled){background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.wpag-btns button:disabled{opacity:.3;cursor:not-allowed}
 @media(max-width:1000px){.track{grid-template-columns:repeat(3,1fr)}.track.masonry{columns:3}}
 @media(max-width:640px){.track{grid-template-columns:repeat(2,1fr)}.track.masonry{columns:2}.ctrl{grid-template-columns:1fr;gap:24px}.list .card{grid-template-columns:36px 1fr}.list .card p{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.loader{display:none}.l i,.w i{transform:none}.tile,.title sup{opacity:1}.card:not(.in){opacity:1}.wd{color:var(--ink)}}

@@ -32,7 +32,7 @@ const projectsReady=fetch("/api/projects",{cache:"no-store"}).then(r=>r.ok?r.jso
 function replay(){track.querySelectorAll(".card.in").forEach(c=>{c.style.animation="none";c.offsetWidth;c.style.animation="";});}
 const vw=$("#views");
 vw.innerHTML=["Masonry","Grid","List"].map(v=>`<button class="chip${v==="Grid"?" on":""}" data-v="${v.toLowerCase()}">${v}</button>`).join("");
-vw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vw.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));track.className="track "+b.dataset.v;replay();});
+vw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vw.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));setWorkView(b.dataset.v);});
 /* about: words light up on scroll */
 const big=$(".big");
 big.innerHTML=big.textContent.trim().split(/\s+/).map(w=>`<span class="wd">${w}</span>`).join(" ");
