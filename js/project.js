@@ -1,6 +1,13 @@
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const safeHref = v => /^https?:\/\//i.test(String(v || "").trim()) ? String(v).trim() : "";
 
+function loadWolfieScript() {
+  if (customElements.get("wolfie-jump") || document.querySelector('script[src*="wolfie-jump.js"]')) return;
+  const s = document.createElement("script");
+  s.src = "js/wolfie-jump.js";
+  document.body.append(s);
+}
+
 function renderDetail(list) {
   const root = document.getElementById("pd");
   if (!Array.isArray(list) || !list.length) {
@@ -24,9 +31,12 @@ function renderDetail(list) {
   const ext = safeHref(p.link);
   const briefText = p.brief || p.meta || "";
   const gallery = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
+  const isWolfie = /\bwolfie\b/i.test(p.title || "");
   const prevIdx = (idx - 1 + list.length) % list.length;
   const nextIdx = (idx + 1) % list.length;
   const showNav = list.length > 1;
+
+  if (isWolfie) loadWolfieScript();
 
   root.innerHTML = `
     <div class="pd-top">
@@ -42,9 +52,12 @@ function renderDetail(list) {
       ${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.title || "Project image")}">` : `<svg class="mark"><use href="#m"/></svg>`}
     </div>
 
-    ${(briefText || ext) ? `
+    ${(briefText || ext || isWolfie) ? `
       <div class="pd-brief">
-        <div class="pd-brief-lbl">Brief &amp; Overview</div>
+        <div class="pd-brief-side">
+          <div class="pd-brief-lbl">Brief &amp; Overview</div>
+          ${isWolfie ? `<div class="pd-mascot"><wolfie-jump label="Wolfie mascot"></wolfie-jump><small>Hover or tap Wolfie to jump</small></div>` : ""}
+        </div>
         <div class="pd-brief-copy">
           ${briefText ? `<p>${esc(briefText)}</p>` : ""}
           ${ext ? `<a class="pd-ext" href="${esc(ext)}" target="_blank" rel="noopener noreferrer">View project ↗</a>` : ""}
