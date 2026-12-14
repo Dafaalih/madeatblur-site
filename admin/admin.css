@@ -100,6 +100,12 @@ button{font:inherit;color:inherit}
 .ed-form{display:grid;gap:16px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .g3{display:grid;grid-template-columns:1.2fr 1fr .65fr;gap:14px}
+.role-field{display:grid;gap:8px}
+.role-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:500 12px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.rchip:hover{border-color:var(--ink);background:var(--soft)}
+.rchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rchip.on::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime)}
 .ed-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 
 /* Gallery uploader */

@@ -54,7 +54,7 @@ export async function onRequestPut({ request, env }) {
       : [],
     bg: str(p.bg, 9),
     fg: str(p.fg, 9),
-    role: str(p.role, 100),
+    role: str(p.role, 160),
     client: str(p.client, 80),
     year: str(p.year, 16),
     deliverables: str(p.deliverables, 200),

@@ -237,7 +237,8 @@ function renderEditor(index) {
     : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index], imgX: clamp(list[index].imgX, 0, 100, 50), imgY: clamp(list[index].imgY, 0, 100, 50), imgZoom: clamp(list[index].imgZoom, 1, 2.5, 1), gallery: Array.isArray(list[index].gallery) ? [...list[index].gallery] : [] };
 
   const cats = [...new Set(["Logo", "Branding", "Illustration", "Graphic", ...list.map(x => x.cat).filter(Boolean)])];
-  const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "Art Director", ...list.map(x => x.role).filter(Boolean)])];
+  const parseRoles = s => String(s || "").split(/[,&]/).map(v => v.trim()).filter(Boolean);
+  const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "UI/UX Designer", "Art Director", "Mascot Designer", ...list.flatMap(x => parseRoles(x.role))])];
 
   app.innerHTML = `
     <div class="ed-top">
@@ -279,8 +280,13 @@ function renderEditor(index) {
           <label class="lbl"><span>Category</span><input class="inp" data-k="cat" list="ecats" placeholder="Logo, Branding…" maxlength="40" value="${esc(draft.cat)}"></label>
         </div>
         <label class="lbl"><span>Short tagline</span><input class="inp" data-k="meta" placeholder="Shown on card (e.g. Logo &amp; visual identity)" maxlength="100" value="${esc(draft.meta)}"></label>
-        <div class="g3">
-          <label class="lbl"><span>Role</span><input class="inp" data-k="role" list="eroles" placeholder="e.g. Brand Designer" maxlength="100" value="${esc(draft.role)}"></label>
+        <div class="role-field">
+          <label class="lbl"><span>Role</span><input class="inp" id="role-in" data-k="role" placeholder="Select roles below or type (e.g. Logo Designer, Illustrator)" maxlength="160" value="${esc(draft.role)}"></label>
+          <div class="role-chips" id="role-chips">
+            ${roles.map(r => `<button type="button" class="rchip" data-role="${esc(r)}">${esc(r)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="g2">
           <label class="lbl"><span>Client</span><input class="inp" data-k="client" placeholder="Client / Personal" maxlength="80" value="${esc(draft.client)}"></label>
           <label class="lbl"><span>Year</span><input class="inp" data-k="year" placeholder="2026" maxlength="16" value="${esc(draft.year)}"></label>
         </div>
@@ -297,7 +303,6 @@ function renderEditor(index) {
           <div class="gal-grid" id="gal-grid"></div>
         </div>
         <datalist id="ecats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
-        <datalist id="eroles">${roles.map(r => `<option value="${esc(r)}">`).join("")}</datalist>
         <div class="err" id="ed-err" role="alert"></div>
         <div class="ed-foot">
           <button type="button" class="btn" id="cancel-btn">Cancel</button>
@@ -535,8 +540,35 @@ function renderEditor(index) {
     };
   });
 
+  const roleIn = document.getElementById("role-in");
+  const roleChips = document.getElementById("role-chips");
+
+  function syncRoleChips() {
+    const selected = new Set(parseRoles(draft.role).map(r => r.toLowerCase()));
+    roleChips.querySelectorAll(".rchip").forEach(btn => {
+      btn.classList.toggle("on", selected.has(btn.dataset.role.toLowerCase()));
+    });
+  }
+  syncRoleChips();
+
+  roleChips.addEventListener("click", e => {
+    const btn = e.target.closest(".rchip");
+    if (!btn) return;
+    const val = btn.dataset.role;
+    const cur = parseRoles(draft.role);
+    const idx = cur.findIndex(r => r.toLowerCase() === val.toLowerCase());
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(val);
+    draft.role = cur.join(", ");
+    roleIn.value = draft.role;
+    syncRoleChips();
+  });
+
   document.getElementById("ed-form").addEventListener("input", e => {
-    if (e.target.dataset.k) draft[e.target.dataset.k] = e.target.value;
+    if (e.target.dataset.k) {
+      draft[e.target.dataset.k] = e.target.value;
+      if (e.target.dataset.k === "role") syncRoleChips();
+    }
   });
 
   document.getElementById("back-btn").onclick = renderList;

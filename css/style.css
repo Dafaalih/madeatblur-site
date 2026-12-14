@@ -144,15 +144,19 @@ h2.in .w i{transform:none}
 .lst button{position:relative;display:block;font:500 12px/1.75 Inter,sans-serif;color:var(--mute);background:none;border:0;border-radius:0;padding:0 0 0 14px;cursor:pointer;transition:color .2s}
 .lst button:hover,.lst button.on{background:none;color:var(--ink)}
 .lst button.on::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--lime);border:1px solid var(--ink)}
-.track{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 4px;overflow:visible;scroll-snap-type:none;padding:36px var(--pad) 0;align-items:start;counter-reset:n}
-.card{counter-increment:n;flex:none}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;scroll-snap-type:none;padding:36px var(--pad) 0;align-items:start;counter-reset:n}
+.card{counter-increment:n;flex:none;position:relative}
 .card:nth-child(n){margin-top:0}
 .card::before{display:none}
 .card:hover .thumb{transform:none}
 .cap{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
-.card h3{margin-top:0;font-size:12px}.card p{margin-top:0;font-size:12px;text-align:right}
-.track.masonry{display:block;columns:4;column-gap:4px}
-.masonry .card{break-inside:avoid;margin-bottom:26px}
+.track:not(.list) .card{border-radius:6px;overflow:hidden}
+.track:not(.list) .cap{position:absolute;inset:auto 0 0 0;z-index:2;flex-direction:column;justify-content:flex-end;gap:3px;margin-top:0;padding:42px 14px 14px;background:linear-gradient(transparent,rgba(17,17,21,.78) 65%);color:#fff;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.track:not(.list) .card:hover .cap,.track:not(.list) .card:focus-visible .cap{opacity:1;transform:none}
+.track:not(.list) .card h3{margin-top:0;font-size:13px;color:#fff;background:none}
+.track:not(.list) .card p{margin-top:0;font-size:12px;text-align:left;color:rgba(255,255,255,.78)}
+.track.masonry{display:block;columns:4;column-gap:6px}
+.masonry .card{break-inside:avoid;margin-bottom:6px}
 .masonry .card:nth-child(3n+1) .thumb{aspect-ratio:3/4}
 .masonry .card:nth-child(3n+2) .thumb{aspect-ratio:1}
 .masonry .card:nth-child(3n) .thumb{aspect-ratio:4/5}
@@ -160,9 +164,9 @@ h2.in .w i{transform:none}
 .list .card{display:grid;grid-template-columns:60px 1fr 1fr;gap:20px;align-items:baseline;padding:22px 0;margin:0;border-bottom:1px solid var(--line)}
 .list .card::before{display:block;content:counter(n,decimal-leading-zero);font-size:13px;color:var(--mute)}
 .list .thumb{display:none}.list .cap{display:contents}
-.list .card h3{font-size:clamp(20px,3vw,36px);text-transform:none;letter-spacing:-.04em;font-weight:600;transition:background-size .45s,transform .45s}
+.list .card h3{margin-top:0;font-size:clamp(20px,3vw,36px);text-transform:none;letter-spacing:-.04em;font-weight:600;transition:background-size .45s,transform .45s}
 .list .card:hover h3{transform:translateX(16px)}
-.list .card p{font-size:14px;text-align:left}
+.list .card p{margin-top:0;font-size:14px;text-align:left}
 @media(max-width:1000px){.track{grid-template-columns:repeat(3,1fr)}.track.masonry{columns:3}}
 @media(max-width:640px){.track{grid-template-columns:repeat(2,1fr)}.track.masonry{columns:2}.ctrl{grid-template-columns:1fr;gap:24px}.list .card{grid-template-columns:36px 1fr}.list .card p{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.loader{display:none}.l i,.w i{transform:none}.tile,.title sup{opacity:1}.card:not(.in){opacity:1}.wd{color:var(--ink)}}
