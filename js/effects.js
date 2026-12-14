@@ -9,13 +9,13 @@ document.querySelectorAll("h2").forEach(h=>{let n=0;
   io.observe(h);});
 /* intro loader */
 setTimeout(()=>{ld.classList.add("done");setTimeout(()=>document.body.classList.add("ready"),350);setTimeout(()=>ld.remove(),1100);},rm?0:1200);
-/* hero idle animation after staying 30s at the hero without scrolling/interacting */
+/* hero idle animation after staying 10s at the hero without scrolling/interacting */
 let idleTimer=null;
 function resetHeroIdle(){
   h1.classList.remove("idle");
   clearTimeout(idleTimer);
   if(rm||scrollY>40)return;
-  idleTimer=setTimeout(()=>{if(scrollY<=40)h1.classList.add("idle");},30000);
+  idleTimer=setTimeout(()=>{if(scrollY<=40)h1.classList.add("idle");},10000);
 }
 if(!rm){
   addEventListener("scroll",resetHeroIdle,{passive:true});
