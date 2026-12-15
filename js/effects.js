@@ -27,9 +27,10 @@ if(!rm){
 const cio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");cio.unobserve(x.target);}}),{threshold:.12});
 function observeCards(){track.querySelectorAll(".card").forEach((c,i)=>{c.style.setProperty("--i",i%4);cio.observe(c);});}
 observeCards();
-/* load projects & websites uploaded by admin (falls back to the sample data above) */
+/* load projects, websites & commissions uploaded by admin (falls back to the sample data above) */
 const projectsReady=fetch("/api/projects",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){PROJECTS=d;isSample=false;renderWorks();observeCards();}}).catch(()=>{});
 fetch("/api/websites",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){WEBSITES=d;renderWebsites();}}).catch(()=>{});
+fetch("/api/commissions",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){COMMISSIONS=d;renderCommissions();}}).catch(()=>{});
 function replay(){track.querySelectorAll(".card.in").forEach(c=>{c.style.animation="none";c.offsetWidth;c.style.animation="";});}
 const vw=$("#views");
 vw.innerHTML=["Masonry","Grid","List"].map(v=>`<button class="chip${v==="Grid"?" on":""}" data-v="${v.toLowerCase()}">${v}</button>`).join("");
@@ -114,6 +115,7 @@ if(fine&&!rm){
   document.addEventListener("mouseleave",()=>c.style.opacity=0);
   (function f(){cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;c.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(f);})();
   document.addEventListener("mouseover",e=>{const t=e.target,card=t.closest(".card");
+    c.classList.toggle("hide",!!t.closest("iframe"));
     c.classList.toggle("big",!!t.closest("a,button,.row"));
     c.classList.toggle("lab",!!card);c.textContent=card?"View":"";});
   /* magnetic buttons */

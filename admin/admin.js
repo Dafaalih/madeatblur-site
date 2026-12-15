@@ -14,9 +14,9 @@ try { localStorage.removeItem("mab_k"); } catch {}
 
 const DEFAULT_WEBSITES = [
   {
-    title: "madeatblur® — Blur Video Studio",
+    title: "BlurStudio",
     tag: "Web Tool",
-    desc: "Browser-based creative video studio tool built by madeatblur®. Open the live web app directly to start working.",
+    desc: "Browser-based creative video studio tool. Open the live web app directly to start working.",
     url: "https://blur-studio-exo.pages.dev/"
   },
   {
@@ -29,6 +29,7 @@ const DEFAULT_WEBSITES = [
 
 let list = [];
 let webList = [];
+let commList = [];
 let activeTab = "projects";
 let statusText = "Live";
 let statusErr = false;
@@ -65,9 +66,10 @@ async function loadEndpoint(path) {
 }
 
 async function loadAllData() {
-  const [p, w] = await Promise.all([loadEndpoint("/api/projects"), loadEndpoint("/api/websites")]);
+  const [p, w, c] = await Promise.all([loadEndpoint("/api/projects"), loadEndpoint("/api/websites"), loadEndpoint("/api/commissions")]);
   list = p;
   webList = w.length ? w : DEFAULT_WEBSITES.map(x => ({ ...x }));
+  commList = c;
 }
 
 async function persistEndpoint(path, data) {
@@ -99,6 +101,29 @@ async function persistEndpoint(path, data) {
 
 const persistProjects = () => persistEndpoint("/api/projects", list);
 const persistWebsites = () => persistEndpoint("/api/websites", webList);
+const persistCommissions = () => persistEndpoint("/api/commissions", commList);
+
+async function uploadImageFile(f) {
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+    throw new Error("Unsupported file type. Use JPG, PNG, WebP, or GIF.");
+  }
+  const blob = await shrink(f);
+  const r = await fetch("/api/upload", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": blob.type || f.type },
+    body: blob
+  });
+  if (r.status === 401) {
+    const err = new Error("Session expired.");
+    err.auth = true;
+    throw err;
+  }
+  if (!r.ok) {
+    throw new Error((await r.text().catch(() => "")) || "Image upload failed.");
+  }
+  return (await r.json()).url;
+}
 
 async function shrink(f) {
   if (f.type === "image/gif") return f;
@@ -195,6 +220,7 @@ function renderTabs() {
     <div class="tabs" id="admin-tabs">
       <button type="button" class="tab${activeTab === "projects" ? " on" : ""}" data-tab="projects">Projects (${list.length})</button>
       <button type="button" class="tab${activeTab === "websites" ? " on" : ""}" data-tab="websites">Web Tools (${webList.length})</button>
+      <button type="button" class="tab${activeTab === "commissions" ? " on" : ""}" data-tab="commissions">Commissions (${commList.length})</button>
     </div>`;
 }
 
@@ -205,6 +231,7 @@ function bindTabs() {
     activeTab = btn.dataset.tab;
     setStatus("Live");
     if (activeTab === "websites") renderWebList();
+    else if (activeTab === "commissions") renderCommList();
     else renderList();
   });
 }
@@ -412,6 +439,329 @@ function renderWebEditor(index) {
   };
 }
 
+function renderCommList() {
+  activeTab = "commissions";
+  logoutBtn.hidden = false;
+  app.innerHTML = `
+    ${renderTabs()}
+    <div class="list-head">
+      <div>
+        <h1>Commissions (@blurthesun)</h1>
+        <p>Upload and manage commissioned illustrations shown under the Illustration section.</p>
+      </div>
+      <div class="list-actions">
+        <span class="st${statusErr ? " err" : ""}" id="st">${esc(statusText)}</span>
+        <button type="button" class="btn pri" id="new-comm-btn">+ New commission</button>
+      </div>
+    </div>
+    <div class="rows" id="comm-rows">
+      ${commList.length ? commList.map((c, i) => {
+        const sub = [c.type, c.client, c.year].filter(Boolean).join(" · ") || c.note || "No details yet";
+        return `
+          <div class="row" data-i="${i}">
+            <div class="row-th" style="background:#F4F4F2;color:#212127">
+              ${c.img ? `<img src="${esc(c.img)}" style="${imgVars(c)}" alt="">` : `<svg class="mark"><use href="#m"/></svg>`}
+            </div>
+            <div class="row-info">
+              <h3>${esc(c.title) || "Untitled"}</h3>
+              <p class="row-meta">${esc(sub)}</p>
+            </div>
+            <div class="row-btns">
+              <button type="button" class="ibtn" data-a="edit">Edit</button>
+              <button type="button" class="ibtn" data-a="up" title="Move up"${i === 0 ? " disabled" : ""}>↑</button>
+              <button type="button" class="ibtn" data-a="dn" title="Move down"${i === commList.length - 1 ? " disabled" : ""}>↓</button>
+              <button type="button" class="ibtn del" data-a="rm" title="Delete">✕</button>
+            </div>
+          </div>`;
+      }).join("") : `<p class="empty">No commissions uploaded yet. Click “+ New commission” to add your first @blurthesun piece.</p>`}
+    </div>`;
+
+  bindTabs();
+  document.getElementById("new-comm-btn").onclick = () => renderCommEditor(-1);
+  document.getElementById("comm-rows").addEventListener("click", async e => {
+    const btn = e.target.closest("button[data-a]");
+    if (!btn) return;
+    const i = +btn.closest(".row").dataset.i;
+    const a = btn.dataset.a;
+    if (a === "edit") {
+      renderCommEditor(i);
+      return;
+    }
+    const snapshot = [...commList];
+    if (a === "rm") {
+      if (!confirm(`Delete "${commList[i]?.title || "this commission"}"?`)) return;
+      commList.splice(i, 1);
+    } else if (a === "up" && i > 0) {
+      [commList[i - 1], commList[i]] = [commList[i], commList[i - 1]];
+    } else if (a === "dn" && i < commList.length - 1) {
+      [commList[i + 1], commList[i]] = [commList[i], commList[i + 1]];
+    } else {
+      return;
+    }
+    renderCommList();
+    if (!(await persistCommissions())) {
+      commList = snapshot;
+      renderCommList();
+    }
+  });
+}
+
+function coverFieldHtml(draft, bg = "#F4F4F2", fg = "#212127") {
+  return `
+    <div class="drop-wrap">
+      <div class="drop" id="drop" style="background:${esc(bg)};color:${esc(fg)}">
+        <input type="file" id="file-in" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
+      <div class="drop-acts" id="drop-acts" hidden>
+        <button type="button" class="drop-act" id="drop-chg">Change</button>
+        <button type="button" class="drop-act drop-rm" id="drop-rm" title="Remove image">✕</button>
+      </div>
+    </div>
+    <div class="crop-ctrl" id="crop-ctrl" hidden>
+      <div class="crop-head">
+        <span>Drag preview to adjust crop</span>
+        <strong id="zoom-val">1.0×</strong>
+      </div>
+      <div class="crop-row">
+        <input type="range" id="zoom-in" min="1" max="2.5" step="0.05" value="${draft.imgZoom}">
+        <button type="button" class="crop-reset" id="crop-reset">Reset</button>
+      </div>
+    </div>`;
+}
+
+function bindCoverField(draft, { errEl, saveBtn, isUploadingRef, bg, fg }) {
+  const drop = document.getElementById("drop");
+  const fileIn = document.getElementById("file-in");
+  const dropActs = document.getElementById("drop-acts");
+  const chgBtn = document.getElementById("drop-chg");
+  const rmBtn = document.getElementById("drop-rm");
+  const cropCtrl = document.getElementById("crop-ctrl");
+  const zoomIn = document.getElementById("zoom-in");
+  const zoomVal = document.getElementById("zoom-val");
+  const cropReset = document.getElementById("crop-reset");
+
+  function applyCropStyle() {
+    const x = Math.round(clamp(draft.imgX, 0, 100, 50) * 100) / 100;
+    const y = Math.round(clamp(draft.imgY, 0, 100, 50) * 100) / 100;
+    const z = Math.round(clamp(draft.imgZoom, 1, 2.5, 1) * 100) / 100;
+    draft.imgX = x;
+    draft.imgY = y;
+    draft.imgZoom = z;
+    const img = drop.querySelector("img");
+    if (img) {
+      img.style.setProperty("--ix", `${x}%`);
+      img.style.setProperty("--iy", `${y}%`);
+      img.style.setProperty("--iz", String(z));
+    }
+    zoomIn.value = String(z);
+    zoomVal.textContent = `${z.toFixed(2).replace(/\.?0+$/, "")}×`;
+  }
+
+  function paintDrop() {
+    drop.style.background = draft.bg || bg || "#F4F4F2";
+    drop.style.color = draft.fg || fg || "#212127";
+    drop.classList.toggle("has-img", Boolean(draft.img));
+    drop.querySelectorAll("img,.drop-hint").forEach(el => el.remove());
+    if (draft.img) {
+      const img = document.createElement("img");
+      img.src = draft.img;
+      img.alt = draft.title || "Preview";
+      drop.append(img);
+      dropActs.hidden = false;
+      cropCtrl.hidden = false;
+      applyCropStyle();
+    } else {
+      const hint = document.createElement("div");
+      hint.className = "drop-hint";
+      hint.innerHTML = isUploadingRef()
+        ? "<span>Uploading image…</span><small>Converting &amp; saving</small>"
+        : "<span>+ Drop or click for artwork image</span><small>JPG, PNG, WebP, or GIF (max 8MB)</small>";
+      drop.append(hint);
+      dropActs.hidden = true;
+      cropCtrl.hidden = true;
+    }
+  }
+
+  async function handleFile(f) {
+    if (!f) return;
+    errEl.textContent = "";
+    isUploadingRef(true);
+    saveBtn.disabled = true;
+    paintDrop();
+    try {
+      draft.img = await uploadImageFile(f);
+      draft.imgX = 50;
+      draft.imgY = 50;
+      draft.imgZoom = 1;
+    } catch (err) {
+      if (err.auth) { renderLogin("Session expired. Please sign in again."); return; }
+      errEl.textContent = err.message || "Upload failed — check connection.";
+    } finally {
+      isUploadingRef(false);
+      saveBtn.disabled = false;
+      paintDrop();
+    }
+  }
+
+  paintDrop();
+
+  fileIn.addEventListener("change", e => { const f = e.target.files?.[0]; if (f) handleFile(f); });
+  drop.addEventListener("click", () => { if (!draft.img && !isUploadingRef()) fileIn.click(); });
+  chgBtn.onclick = () => { if (!isUploadingRef()) fileIn.click(); };
+  rmBtn.onclick = () => { draft.img = ""; draft.imgX = 50; draft.imgY = 50; draft.imgZoom = 1; fileIn.value = ""; paintDrop(); };
+
+  let pan = null;
+  drop.addEventListener("pointerdown", e => {
+    if (!draft.img || e.button !== 0) return;
+    drop.setPointerCapture(e.pointerId);
+    drop.classList.add("panning");
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, ix: draft.imgX, iy: draft.imgY };
+  });
+  drop.addEventListener("pointermove", e => {
+    if (!pan || e.pointerId !== pan.id) return;
+    const rect = drop.getBoundingClientRect();
+    const scale = 100 / Math.max(120, rect.width * draft.imgZoom);
+    draft.imgX = clamp(pan.ix - (e.clientX - pan.x) * scale, 0, 100, 50);
+    draft.imgY = clamp(pan.iy - (e.clientY - pan.y) * scale, 0, 100, 50);
+    applyCropStyle();
+  });
+  const endPan = e => {
+    if (!pan || e.pointerId !== pan.id) return;
+    pan = null;
+    drop.classList.remove("panning");
+  };
+  drop.addEventListener("pointerup", endPan);
+  drop.addEventListener("pointercancel", endPan);
+  drop.addEventListener("wheel", e => {
+    if (!draft.img) return;
+    e.preventDefault();
+    draft.imgZoom = clamp(draft.imgZoom - e.deltaY * 0.0015, 1, 2.5, 1);
+    applyCropStyle();
+  }, { passive: false });
+
+  zoomIn.addEventListener("input", () => {
+    draft.imgZoom = clamp(zoomIn.value, 1, 2.5, 1);
+    applyCropStyle();
+  });
+  cropReset.onclick = () => {
+    draft.imgX = 50;
+    draft.imgY = 50;
+    draft.imgZoom = 1;
+    applyCropStyle();
+  };
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault();
+    drop.classList.remove("drag");
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handleFile(f);
+  });
+
+  return { paintDrop };
+}
+
+function renderCommEditor(index) {
+  logoutBtn.hidden = false;
+  const isNew = index < 0;
+  const draft = isNew
+    ? { title: "", type: "Character Art", client: "", year: String(new Date().getFullYear()), img: "", imgX: 50, imgY: 50, imgZoom: 1, note: "", link: "" }
+    : { type: "", client: "", year: "", note: "", link: "", ...commList[index], imgX: clamp(commList[index].imgX, 0, 100, 50), imgY: clamp(commList[index].imgY, 0, 100, 50), imgZoom: clamp(commList[index].imgZoom, 1, 2.5, 1) };
+
+  const types = ["Character Art", "Full Body", "Half Body", "Bust Up", "Chibi", "Illustration", "Outfit Study"];
+
+  app.innerHTML = `
+    <div class="ed-top">
+      <div>
+        <button type="button" class="ed-back" id="comm-back-btn">← Back to Commissions</button>
+        <h1>${isNew ? "New commission" : "Edit commission"}</h1>
+      </div>
+    </div>
+    <form class="ed-grid" id="comm-form" novalidate>
+      <div class="ed-side">
+        ${coverFieldHtml(draft)}
+      </div>
+      <div class="ed-form">
+        <div class="g2">
+          <label class="lbl"><span>Artwork Title</span><input class="inp" data-k="title" placeholder="e.g. Character Sheet — Mina" maxlength="80" value="${esc(draft.title)}"></label>
+          <label class="lbl"><span>Commission Type</span><input class="inp" data-k="type" list="ctypes" placeholder="e.g. Full Body, Bust Up" maxlength="60" value="${esc(draft.type)}"></label>
+        </div>
+        <div class="g2">
+          <label class="lbl"><span>Client / Handle</span><input class="inp" data-k="client" placeholder="e.g. @client or Personal" maxlength="60" value="${esc(draft.client)}"></label>
+          <label class="lbl"><span>Year</span><input class="inp" data-k="year" placeholder="2026" maxlength="10" value="${esc(draft.year)}"></label>
+        </div>
+        <label class="lbl"><span>Short Note (optional)</span><textarea class="ta" data-k="note" maxlength="320" placeholder="Short description or commission note…">${esc(draft.note)}</textarea></label>
+        <label class="lbl"><span>External Post Link (optional)</span><input class="inp" data-k="link" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.link)}"></label>
+        <datalist id="ctypes">${types.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
+        <div class="err" id="comm-err" role="alert"></div>
+        <div class="ed-foot">
+          <button type="button" class="btn" id="comm-cancel-btn">Cancel</button>
+          <button type="submit" class="btn pri" id="comm-save-btn">${isNew ? "Publish commission" : "Save changes"}</button>
+        </div>
+      </div>
+    </form>`;
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+  const errEl = document.getElementById("comm-err");
+  const saveBtn = document.getElementById("comm-save-btn");
+  let uploading = false;
+
+  bindCoverField(draft, {
+    errEl,
+    saveBtn,
+    isUploadingRef: v => (v === undefined ? uploading : (uploading = v)),
+    bg: "#F4F4F2",
+    fg: "#212127"
+  });
+
+  document.getElementById("comm-form").addEventListener("input", e => {
+    if (e.target.dataset.k) draft[e.target.dataset.k] = e.target.value;
+  });
+  document.getElementById("comm-back-btn").onclick = renderCommList;
+  document.getElementById("comm-cancel-btn").onclick = renderCommList;
+
+  document.getElementById("comm-form").onsubmit = async e => {
+    e.preventDefault();
+    if (uploading) return;
+    if (!draft.img) {
+      errEl.textContent = "Please upload the commission artwork image.";
+      return;
+    }
+    if (!draft.title.trim()) {
+      errEl.textContent = "Please enter an artwork title.";
+      return;
+    }
+    if (draft.link && draft.link.trim()) {
+      let u = draft.link.trim();
+      if (!/^[a-z]+:/i.test(u)) u = "https://" + u;
+      if (!/^https?:\/\//i.test(u)) {
+        errEl.textContent = "External link must start with https:// or http://.";
+        return;
+      }
+      draft.link = u;
+    } else {
+      draft.link = "";
+    }
+
+    errEl.textContent = "";
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving…";
+
+    const snapshot = [...commList];
+    if (isNew) commList.push(draft);
+    else commList[index] = draft;
+
+    if (await persistCommissions()) {
+      renderCommList();
+    } else {
+      commList = snapshot;
+      saveBtn.disabled = false;
+      saveBtn.textContent = isNew ? "Publish commission" : "Save changes";
+      errEl.textContent = "Could not save commission. Please try again.";
+    }
+  };
+}
+
 function renderEditor(index) {
   logoutBtn.hidden = false;
   const isNew = index < 0;
@@ -433,25 +783,7 @@ function renderEditor(index) {
     </div>
     <form class="ed-grid" id="ed-form" novalidate>
       <div class="ed-side">
-        <div class="drop-wrap">
-          <div class="drop" id="drop" style="background:${esc(draft.bg || "#D8F85E")};color:${esc(draft.fg || "#212127")}">
-            <input type="file" id="file-in" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-          </div>
-          <div class="drop-acts" id="drop-acts" hidden>
-            <button type="button" class="drop-act" id="drop-chg">Change</button>
-            <button type="button" class="drop-act drop-rm" id="drop-rm" title="Remove image">✕</button>
-          </div>
-        </div>
-        <div class="crop-ctrl" id="crop-ctrl" hidden>
-          <div class="crop-head">
-            <span>Drag preview to adjust crop</span>
-            <strong id="zoom-val">1.0×</strong>
-          </div>
-          <div class="crop-row">
-            <input type="range" id="zoom-in" min="1" max="2.5" step="0.05" value="${draft.imgZoom}">
-            <button type="button" class="crop-reset" id="crop-reset">Reset</button>
-          </div>
-        </div>
+        ${coverFieldHtml(draft, draft.bg || "#D8F85E", draft.fg || "#212127")}
         <div class="swatches">
           <span>Card color</span>
           ${COL.map(([bg, fg]) => `<button type="button" class="sw${draft.bg === bg ? " on" : ""}" data-bg="${bg}" data-fg="${fg}" style="background:${bg}" title="${bg}"></button>`).join("")}
@@ -502,15 +834,6 @@ function renderEditor(index) {
 
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  const drop = document.getElementById("drop");
-  const fileIn = document.getElementById("file-in");
-  const dropActs = document.getElementById("drop-acts");
-  const chgBtn = document.getElementById("drop-chg");
-  const rmBtn = document.getElementById("drop-rm");
-  const cropCtrl = document.getElementById("crop-ctrl");
-  const zoomIn = document.getElementById("zoom-in");
-  const zoomVal = document.getElementById("zoom-val");
-  const cropReset = document.getElementById("crop-reset");
   const galDrop = document.getElementById("gal-drop");
   const galIn = document.getElementById("gal-in");
   const galGrid = document.getElementById("gal-grid");
@@ -519,47 +842,13 @@ function renderEditor(index) {
   const saveBtn = document.getElementById("save-btn");
   let uploading = false;
 
-  function applyCropStyle() {
-    const x = Math.round(clamp(draft.imgX, 0, 100, 50) * 100) / 100;
-    const y = Math.round(clamp(draft.imgY, 0, 100, 50) * 100) / 100;
-    const z = Math.round(clamp(draft.imgZoom, 1, 2.5, 1) * 100) / 100;
-    draft.imgX = x;
-    draft.imgY = y;
-    draft.imgZoom = z;
-    const img = drop.querySelector("img");
-    if (img) {
-      img.style.setProperty("--ix", `${x}%`);
-      img.style.setProperty("--iy", `${y}%`);
-      img.style.setProperty("--iz", String(z));
-    }
-    zoomIn.value = String(z);
-    zoomVal.textContent = `${z.toFixed(2).replace(/\.?0+$/, "")}×`;
-  }
-
-  function paintDrop() {
-    drop.style.background = draft.bg || "#D8F85E";
-    drop.style.color = draft.fg || "#212127";
-    drop.classList.toggle("has-img", Boolean(draft.img));
-    drop.querySelectorAll("img,.drop-hint").forEach(el => el.remove());
-    if (draft.img) {
-      const img = document.createElement("img");
-      img.src = draft.img;
-      img.alt = draft.title || "Preview";
-      drop.append(img);
-      dropActs.hidden = false;
-      cropCtrl.hidden = false;
-      applyCropStyle();
-    } else {
-      const hint = document.createElement("div");
-      hint.className = "drop-hint";
-      hint.innerHTML = uploading
-        ? "<span>Uploading image…</span><small>Converting &amp; saving</small>"
-        : "<span>+ Drop or click for cover image</span><small>JPG, PNG, WebP, or GIF (max 8MB)</small>";
-      drop.append(hint);
-      dropActs.hidden = true;
-      cropCtrl.hidden = true;
-    }
-  }
+  const { paintDrop } = bindCoverField(draft, {
+    errEl,
+    saveBtn,
+    isUploadingRef: v => (v === undefined ? uploading : (uploading = v)),
+    bg: draft.bg || "#D8F85E",
+    fg: draft.fg || "#212127"
+  });
 
   function paintGallery() {
     galGrid.innerHTML = draft.gallery.map((src, idx) => `
@@ -573,51 +862,7 @@ function renderEditor(index) {
       </div>`).join("");
   }
 
-  paintDrop();
   paintGallery();
-
-  async function uploadImageFile(f) {
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
-      throw new Error("Unsupported file type. Use JPG, PNG, WebP, or GIF.");
-    }
-    const blob = await shrink(f);
-    const r = await fetch("/api/upload", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": blob.type || f.type },
-      body: blob
-    });
-    if (r.status === 401) {
-      const err = new Error("Session expired.");
-      err.auth = true;
-      throw err;
-    }
-    if (!r.ok) {
-      throw new Error((await r.text().catch(() => "")) || "Image upload failed.");
-    }
-    return (await r.json()).url;
-  }
-
-  async function handleFile(f) {
-    if (!f) return;
-    errEl.textContent = "";
-    uploading = true;
-    saveBtn.disabled = true;
-    paintDrop();
-    try {
-      draft.img = await uploadImageFile(f);
-      draft.imgX = 50;
-      draft.imgY = 50;
-      draft.imgZoom = 1;
-    } catch (err) {
-      if (err.auth) { renderLogin("Session expired. Please sign in again."); return; }
-      errEl.textContent = err.message || "Upload failed — check connection.";
-    } finally {
-      uploading = false;
-      saveBtn.disabled = false;
-      paintDrop();
-    }
-  }
 
   async function handleGalleryFiles(fileList) {
     const files = [...(fileList || [])];
@@ -646,60 +891,6 @@ function renderEditor(index) {
       galIn.value = "";
     }
   }
-
-  fileIn.addEventListener("change", e => { const f = e.target.files?.[0]; if (f) handleFile(f); });
-  drop.addEventListener("click", () => { if (!draft.img && !uploading) fileIn.click(); });
-  chgBtn.onclick = () => { if (!uploading) fileIn.click(); };
-  rmBtn.onclick = () => { draft.img = ""; draft.imgX = 50; draft.imgY = 50; draft.imgZoom = 1; fileIn.value = ""; paintDrop(); };
-
-  let pan = null;
-  drop.addEventListener("pointerdown", e => {
-    if (!draft.img || e.button !== 0) return;
-    drop.setPointerCapture(e.pointerId);
-    drop.classList.add("panning");
-    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, ix: draft.imgX, iy: draft.imgY };
-  });
-  drop.addEventListener("pointermove", e => {
-    if (!pan || e.pointerId !== pan.id) return;
-    const rect = drop.getBoundingClientRect();
-    const scale = 100 / Math.max(120, rect.width * draft.imgZoom);
-    draft.imgX = clamp(pan.ix - (e.clientX - pan.x) * scale, 0, 100, 50);
-    draft.imgY = clamp(pan.iy - (e.clientY - pan.y) * scale, 0, 100, 50);
-    applyCropStyle();
-  });
-  const endPan = e => {
-    if (!pan || e.pointerId !== pan.id) return;
-    pan = null;
-    drop.classList.remove("panning");
-  };
-  drop.addEventListener("pointerup", endPan);
-  drop.addEventListener("pointercancel", endPan);
-  drop.addEventListener("wheel", e => {
-    if (!draft.img) return;
-    e.preventDefault();
-    draft.imgZoom = clamp(draft.imgZoom - e.deltaY * 0.0015, 1, 2.5, 1);
-    applyCropStyle();
-  }, { passive: false });
-
-  zoomIn.addEventListener("input", () => {
-    draft.imgZoom = clamp(zoomIn.value, 1, 2.5, 1);
-    applyCropStyle();
-  });
-  cropReset.onclick = () => {
-    draft.imgX = 50;
-    draft.imgY = 50;
-    draft.imgZoom = 1;
-    applyCropStyle();
-  };
-
-  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
-  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
-  drop.addEventListener("drop", e => {
-    e.preventDefault();
-    drop.classList.remove("drag");
-    const f = e.dataTransfer?.files?.[0];
-    if (f) handleFile(f);
-  });
 
   galIn.addEventListener("change", e => handleGalleryFiles(e.target.files));
   galDrop.addEventListener("dragover", e => { e.preventDefault(); galDrop.classList.add("drag"); });
@@ -824,6 +1015,7 @@ logoutBtn.onclick = async () => {
   try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch {}
   list = [];
   webList = [];
+  commList = [];
   renderLogin();
 };
 

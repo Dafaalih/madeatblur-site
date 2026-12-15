@@ -7,7 +7,7 @@ let isSample=true, workCat="All", workView="grid", workPage=0;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=(v,a,b,d)=>{if(v===null||v===undefined||v==="")return d;const n=Number(v);return Number.isFinite(n)?Math.min(b,Math.max(a,n)):d;};
 const imgStyle=p=>`--ix:${num(p.imgX,0,100,50)}%;--iy:${num(p.imgY,0,100,50)}%;--iz:${num(p.imgZoom,1,2.5,1)}`;
-const track=$("#track"), chips=$("#chips"), wpag=$("#work-pag"), wgrid=$("#wgrid");
+const track=$("#track"), chips=$("#chips"), wpag=$("#work-pag"), wgrid=$("#wgrid"), cgrid=$("#cgrid");
 const safeUrl=v=>/^https?:\/\//i.test(String(v||"").trim())?String(v).trim():"";
 
 function renderWebsites(){
@@ -33,6 +33,28 @@ function renderWebsites(){
   }).join("");
 }
 renderWebsites();
+
+function renderCommissions(){
+  if(!cgrid||typeof COMMISSIONS==="undefined")return;
+  const items=(Array.isArray(COMMISSIONS)?COMMISSIONS:[]).filter(c=>c&&c.img);
+  cgrid.hidden=!items.length;
+  cgrid.innerHTML=items.map(c=>{
+    const href=safeUrl(c.link);
+    const meta=[c.type||"Commission",c.client,c.year].filter(Boolean).map(esc).join(" · ");
+    const tag=href?"a":"div";
+    const attrs=href?` href="${esc(href)}" target="_blank" rel="noopener noreferrer"`:"";
+    return `
+      <${tag} class="ccard rv in"${attrs}>
+        <div class="cthumb"><img src="${esc(c.img)}" alt="${esc(c.title)||"Illustration commission"}" style="${imgStyle(c)}" loading="lazy" draggable="false"></div>
+        <div class="ccap">
+          <div class="ccap-top"><span>${esc(c.type)||"Commission"}</span>${c.year?`<span>${esc(c.year)}</span>`:""}</div>
+          <h3>${esc(c.title)||"Untitled Piece"}</h3>
+          ${c.note?`<p>${esc(c.note)}</p>`:(meta?`<p>${meta}</p>`:"")}
+        </div>
+      </${tag}>`;
+  }).join("");
+}
+renderCommissions();
 
 function renderWorks(){
   const cats=["All",...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];

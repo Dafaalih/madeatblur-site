@@ -209,6 +209,37 @@ h2.in .w i{transform:none}
 .wcard p{font-size:14px;line-height:1.6;color:#55555c;flex:1}
 .wcard-url{font-size:12px;font-weight:500;color:var(--mute);padding-top:12px;border-top:1px solid var(--line)}
 @media(max-width:760px){.wgrid{grid-template-columns:1fr}}
+
+/* ===== ILLUSTRATION (@blurthesun) ===== */
+.illu-handle{display:inline-flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--soft);padding:5px 11px;border-radius:99px;margin-bottom:10px}
+.illu-handle .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);border:1px solid var(--ink)}
+.illu-feat{display:grid;grid-template-columns:minmax(280px,1.05fr) 1fr;gap:12px;padding:clamp(28px,4vw,42px) var(--pad) 0;align-items:stretch}
+.illu-stage{position:relative;border-radius:12px;border:1px solid var(--line);background:#333338;overflow:hidden;height:clamp(420px,62vh,580px)}
+.illu-frame{display:block;width:100%;height:100%;border:0}
+.illu-info{display:flex;flex-direction:column;gap:16px;padding:clamp(24px,3.5vw,38px);border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.illu-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.illu-meta{font-size:12px;font-weight:600;color:var(--mute)}
+.illu-info h3{font-size:clamp(22px,2.8vw,32px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.illu-info p{font-size:14px;line-height:1.65;color:#55555c}
+.illu-hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.illu-hints span{font-size:12px;font-weight:500;color:var(--ink);background:var(--soft);padding:6px 12px;border-radius:99px}
+.illu-open{display:inline-flex;align-items:center;gap:8px;width:fit-content;padding:11px 18px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;transition:background .2s,border-color .2s}
+.illu-open:hover{background:var(--lime);border-color:var(--lime)}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px var(--pad) 0}
+.ccard{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft);display:block;transition:border-color .25s,transform .25s}
+.ccard:hover{border-color:var(--ink);transform:translateY(-2px)}
+.cthumb{aspect-ratio:4/5;overflow:hidden;background:var(--soft);position:relative}
+.cthumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.ccard:hover .cthumb img{transform:scale(1.03)}
+.ccap{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;background:linear-gradient(to top,rgba(17,17,21,.84) 0%,rgba(17,17,21,.22) 48%,transparent 100%);color:#fff;opacity:0;transition:opacity .25s}
+.ccard:hover .ccap,.ccard:focus-visible .ccap{opacity:1}
+.ccap-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--lime)}
+.ccap h3{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.ccap p{font-size:12px;line-height:1.45;color:rgba(255,255,255,.82)}
+@media(hover:none){.ccap{opacity:1}}
+@media(max-width:900px){.illu-feat{grid-template-columns:1fr}.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cgrid{grid-template-columns:1fr}}
+.cur.hide{opacity:0!important}
 @media(max-width:1000px){.track{grid-template-columns:repeat(3,1fr)}.track.masonry{columns:3}}
 @media(max-width:640px){.track{grid-template-columns:repeat(2,1fr)}.track.masonry{columns:2}.ctrl{grid-template-columns:1fr;gap:24px}.list .card{grid-template-columns:36px 1fr}.list .card p{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.loader{display:none}.l i,.w i{transform:none}.tile,.title sup{opacity:1}.card:not(.in){opacity:1}.wd{color:var(--ink)}}
