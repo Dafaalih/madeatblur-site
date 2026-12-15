@@ -71,6 +71,13 @@ wpag?.addEventListener("click",e=>{
   refreshWorkCards(true);
 });
 
+const chatBtn=$("#chat-btn"), chatOpts=$("#chat-opts");
+chatBtn?.addEventListener("click",()=>{
+  const open=chatOpts.hidden;
+  chatOpts.hidden=!open;
+  chatBtn.setAttribute("aria-expanded",String(open));
+});
+
 /* keyboard / hash shortcut to admin page */
 addEventListener("keydown",e=>{if(e.shiftKey&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="e"){e.preventDefault();location.href="admin/index.html";}});
 if(["#login","#admin","#edit"].includes(location.hash))location.replace("admin/index.html");
