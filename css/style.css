@@ -194,6 +194,21 @@ h2.in .w i{transform:none}
 .wpag-btns button.pri{background:var(--ink);color:#fff}
 .wpag-btns button.pri:hover:not(:disabled){background:var(--lime);color:var(--ink);border-color:var(--lime)}
 .wpag-btns button:disabled{opacity:.3;cursor:not-allowed}
+/* ===== WEBSITES & TOOLS ===== */
+.wsub{font-size:13px;color:var(--mute);max-width:34ch;padding-bottom:6px}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:clamp(28px,4vw,42px) var(--pad) 0}
+.wcard{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3vw,32px);border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .25s,background .25s,transform .25s}
+.wcard:hover{border-color:var(--ink);background:var(--soft);transform:translateY(-2px)}
+.wcard-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wcard-tag{display:inline-flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--soft);padding:5px 11px;border-radius:99px}
+.wcard:hover .wcard-tag{background:#fff}
+.wcard-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);border:1px solid var(--ink)}
+.wcard-go{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;font-size:15px;font-weight:600;flex:none;transition:background .25s,border-color .25s,transform .25s}
+.wcard:hover .wcard-go{background:var(--lime);border-color:var(--lime);transform:rotate(45deg)}
+.wcard h3{font-size:clamp(20px,2.4vw,28px);font-weight:700;letter-spacing:-.04em;line-height:1.12}
+.wcard p{font-size:14px;line-height:1.6;color:#55555c;flex:1}
+.wcard-url{font-size:12px;font-weight:500;color:var(--mute);padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr}}
 @media(max-width:1000px){.track{grid-template-columns:repeat(3,1fr)}.track.masonry{columns:3}}
 @media(max-width:640px){.track{grid-template-columns:repeat(2,1fr)}.track.masonry{columns:2}.ctrl{grid-template-columns:1fr;gap:24px}.list .card{grid-template-columns:36px 1fr}.list .card p{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.loader{display:none}.l i,.w i{transform:none}.tile,.title sup{opacity:1}.card:not(.in){opacity:1}.wd{color:var(--ink)}}

@@ -12,7 +12,24 @@ const imgVars = p => `--ix:${clamp(p.imgX, 0, 100, 50)}%;--iy:${clamp(p.imgY, 0,
 // Clean up any legacy raw password left in localStorage.
 try { localStorage.removeItem("mab_k"); } catch {}
 
+const DEFAULT_WEBSITES = [
+  {
+    title: "madeatblur® — Blur Video Studio",
+    tag: "Web Tool",
+    desc: "Browser-based creative video studio tool built by madeatblur®. Open the live web app directly to start working.",
+    url: "https://blur-studio-exo.pages.dev/"
+  },
+  {
+    title: "new-zine",
+    tag: "Web Editor",
+    desc: "Browser-based zine and editorial layout editor for crafting multi-page publications directly in the browser.",
+    url: "https://new-zine.pages.dev/"
+  }
+];
+
 let list = [];
+let webList = [];
+let activeTab = "projects";
 let statusText = "Live";
 let statusErr = false;
 
@@ -36,9 +53,9 @@ async function checkSession() {
   }
 }
 
-async function loadProjects() {
+async function loadEndpoint(path) {
   try {
-    const r = await fetch("/api/projects", { cache: "no-store" });
+    const r = await fetch(path, { cache: "no-store" });
     if (!r.ok) return [];
     const d = await r.json();
     return Array.isArray(d) ? d : [];
@@ -47,14 +64,20 @@ async function loadProjects() {
   }
 }
 
-async function persistProjects() {
+async function loadAllData() {
+  const [p, w] = await Promise.all([loadEndpoint("/api/projects"), loadEndpoint("/api/websites")]);
+  list = p;
+  webList = w.length ? w : DEFAULT_WEBSITES.map(x => ({ ...x }));
+}
+
+async function persistEndpoint(path, data) {
   setStatus("Saving…");
   try {
-    const r = await fetch("/api/projects", {
+    const r = await fetch(path, {
       method: "PUT",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(list)
+      body: JSON.stringify(data)
     });
     if (r.status === 401) {
       logoutBtn.hidden = true;
@@ -62,8 +85,8 @@ async function persistProjects() {
       return false;
     }
     if (!r.ok) {
-      const data = await r.json().catch(() => ({}));
-      setStatus(data.error || "Save failed.", true);
+      const errData = await r.json().catch(() => ({}));
+      setStatus(errData.error || "Save failed.", true);
       return false;
     }
     setStatus("Saved ✓ Live on website");
@@ -73,6 +96,9 @@ async function persistProjects() {
     return false;
   }
 }
+
+const persistProjects = () => persistEndpoint("/api/projects", list);
+const persistWebsites = () => persistEndpoint("/api/websites", webList);
 
 async function shrink(f) {
   if (f.type === "image/gif") return f;
@@ -145,7 +171,7 @@ function renderLogin(initialErr = "") {
         body: JSON.stringify({ password })
       });
       if (r.ok) {
-        list = await loadProjects();
+        await loadAllData();
         setStatus("Live");
         renderList();
         return;
@@ -164,9 +190,30 @@ function renderLogin(initialErr = "") {
   };
 }
 
+function renderTabs() {
+  return `
+    <div class="tabs" id="admin-tabs">
+      <button type="button" class="tab${activeTab === "projects" ? " on" : ""}" data-tab="projects">Projects (${list.length})</button>
+      <button type="button" class="tab${activeTab === "websites" ? " on" : ""}" data-tab="websites">Web Tools (${webList.length})</button>
+    </div>`;
+}
+
+function bindTabs() {
+  document.getElementById("admin-tabs")?.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-tab]");
+    if (!btn || btn.dataset.tab === activeTab) return;
+    activeTab = btn.dataset.tab;
+    setStatus("Live");
+    if (activeTab === "websites") renderWebList();
+    else renderList();
+  });
+}
+
 function renderList() {
+  activeTab = "projects";
   logoutBtn.hidden = false;
   app.innerHTML = `
+    ${renderTabs()}
     <div class="list-head">
       <div>
         <h1>Projects</h1>
@@ -199,6 +246,7 @@ function renderList() {
       }).join("") : `<p class="empty">No projects uploaded yet. Click “+ New project” to publish your first work.</p>`}
     </div>`;
 
+  bindTabs();
   document.getElementById("new-btn").onclick = () => renderEditor(-1);
   document.getElementById("rows").addEventListener("click", async e => {
     const btn = e.target.closest("button[data-a]");
@@ -226,6 +274,142 @@ function renderList() {
       renderList();
     }
   });
+}
+
+function renderWebList() {
+  activeTab = "websites";
+  logoutBtn.hidden = false;
+  app.innerHTML = `
+    ${renderTabs()}
+    <div class="list-head">
+      <div>
+        <h1>Web Tools</h1>
+        <p>Describe your live websites and web tools shown under Works. Clicking a card opens the live URL.</p>
+      </div>
+      <div class="list-actions">
+        <span class="st${statusErr ? " err" : ""}" id="st">${esc(statusText)}</span>
+        <button type="button" class="btn pri" id="new-web-btn">+ New web tool</button>
+      </div>
+    </div>
+    <div class="rows" id="web-rows">
+      ${webList.length ? webList.map((w, i) => `
+        <div class="row" data-i="${i}" style="grid-template-columns:1fr auto">
+          <div class="row-info">
+            <h3>${esc(w.title) || "Untitled"}</h3>
+            <p class="row-meta">${esc([w.tag, w.url, w.desc].filter(Boolean).join(" · "))}</p>
+          </div>
+          <div class="row-btns">
+            <button type="button" class="ibtn" data-a="edit">Edit</button>
+            <button type="button" class="ibtn" data-a="up" title="Move up"${i === 0 ? " disabled" : ""}>↑</button>
+            <button type="button" class="ibtn" data-a="dn" title="Move down"${i === webList.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="ibtn del" data-a="rm" title="Delete">✕</button>
+          </div>
+        </div>`).join("") : `<p class="empty">No web tools added yet. Click “+ New web tool” to add one.</p>`}
+    </div>`;
+
+  bindTabs();
+  document.getElementById("new-web-btn").onclick = () => renderWebEditor(-1);
+  document.getElementById("web-rows").addEventListener("click", async e => {
+    const btn = e.target.closest("button[data-a]");
+    if (!btn) return;
+    const i = +btn.closest(".row").dataset.i;
+    const a = btn.dataset.a;
+    if (a === "edit") {
+      renderWebEditor(i);
+      return;
+    }
+    const snapshot = [...webList];
+    if (a === "rm") {
+      if (!confirm(`Delete "${webList[i]?.title || "this website"}"?`)) return;
+      webList.splice(i, 1);
+    } else if (a === "up" && i > 0) {
+      [webList[i - 1], webList[i]] = [webList[i], webList[i - 1]];
+    } else if (a === "dn" && i < webList.length - 1) {
+      [webList[i + 1], webList[i]] = [webList[i], webList[i + 1]];
+    } else {
+      return;
+    }
+    renderWebList();
+    if (!(await persistWebsites())) {
+      webList = snapshot;
+      renderWebList();
+    }
+  });
+}
+
+function renderWebEditor(index) {
+  logoutBtn.hidden = false;
+  const isNew = index < 0;
+  const draft = isNew
+    ? { title: "", tag: "Web Tool", desc: "", url: "" }
+    : { ...webList[index] };
+
+  app.innerHTML = `
+    <div class="ed-top">
+      <div>
+        <button type="button" class="ed-back" id="web-back-btn">← Back to Web Tools</button>
+        <h1>${isNew ? "New web tool" : "Edit web tool"}</h1>
+      </div>
+    </div>
+    <form class="ed-form" id="web-form" style="max-width:680px" novalidate>
+      <div class="g2">
+        <label class="lbl"><span>Website / Tool name</span><input class="inp" data-k="title" placeholder="e.g. Blur Video Studio" maxlength="80" value="${esc(draft.title)}"></label>
+        <label class="lbl"><span>Type / Tag</span><input class="inp" data-k="tag" placeholder="e.g. Web Tool, Web Editor" maxlength="40" value="${esc(draft.tag)}"></label>
+      </div>
+      <label class="lbl"><span>Website URL</span><input class="inp" data-k="url" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.url)}"></label>
+      <label class="lbl"><span>What this tool does</span><textarea class="ta" data-k="desc" maxlength="400" placeholder="Explain clearly what this web tool does for visitors…">${esc(draft.desc)}</textarea></label>
+      <div class="err" id="web-err" role="alert"></div>
+      <div class="ed-foot">
+        <button type="button" class="btn" id="web-cancel-btn">Cancel</button>
+        <button type="submit" class="btn pri" id="web-save-btn">${isNew ? "Publish web tool" : "Save changes"}</button>
+      </div>
+    </form>`;
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+  const errEl = document.getElementById("web-err");
+  const saveBtn = document.getElementById("web-save-btn");
+
+  document.getElementById("web-form").addEventListener("input", e => {
+    if (e.target.dataset.k) draft[e.target.dataset.k] = e.target.value;
+  });
+  document.getElementById("web-back-btn").onclick = renderWebList;
+  document.getElementById("web-cancel-btn").onclick = renderWebList;
+
+  document.getElementById("web-form").onsubmit = async e => {
+    e.preventDefault();
+    if (!draft.title.trim()) {
+      errEl.textContent = "Please enter the website or tool name.";
+      return;
+    }
+    let u = (draft.url || "").trim();
+    if (!u) {
+      errEl.textContent = "Please enter the website URL.";
+      return;
+    }
+    if (!/^[a-z]+:/i.test(u)) u = "https://" + u;
+    if (!/^https?:\/\//i.test(u)) {
+      errEl.textContent = "URL must start with https:// or http://.";
+      return;
+    }
+    draft.url = u;
+
+    errEl.textContent = "";
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving…";
+
+    const snapshot = [...webList];
+    if (isNew) webList.push(draft);
+    else webList[index] = draft;
+
+    if (await persistWebsites()) {
+      renderWebList();
+    } else {
+      webList = snapshot;
+      saveBtn.disabled = false;
+      saveBtn.textContent = isNew ? "Publish web tool" : "Save changes";
+      errEl.textContent = "Could not save web tool. Please try again.";
+    }
+  };
 }
 
 function renderEditor(index) {
@@ -639,13 +823,14 @@ function renderEditor(index) {
 logoutBtn.onclick = async () => {
   try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch {}
   list = [];
+  webList = [];
   renderLogin();
 };
 
 (async function init() {
   const s = await checkSession();
   if (s.authenticated) {
-    list = await loadProjects();
+    await loadAllData();
     renderList();
   } else {
     renderLogin();

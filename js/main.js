@@ -7,7 +7,32 @@ let isSample=true, workCat="All", workView="grid", workPage=0;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=(v,a,b,d)=>{if(v===null||v===undefined||v==="")return d;const n=Number(v);return Number.isFinite(n)?Math.min(b,Math.max(a,n)):d;};
 const imgStyle=p=>`--ix:${num(p.imgX,0,100,50)}%;--iy:${num(p.imgY,0,100,50)}%;--iz:${num(p.imgZoom,1,2.5,1)}`;
-const track=$("#track"), chips=$("#chips"), wpag=$("#work-pag");
+const track=$("#track"), chips=$("#chips"), wpag=$("#work-pag"), wgrid=$("#wgrid");
+const safeUrl=v=>/^https?:\/\//i.test(String(v||"").trim())?String(v).trim():"";
+
+function renderWebsites(){
+  if(!wgrid||typeof WEBSITES==="undefined")return;
+  const items=(Array.isArray(WEBSITES)?WEBSITES:[]).filter(w=>w&&safeUrl(w.url));
+  const sec=$("#websites");
+  if(sec)sec.hidden=!items.length;
+  wgrid.innerHTML=items.map((w,i)=>{
+    const href=safeUrl(w.url);
+    let host="";
+    try{host=new URL(href).hostname.replace(/^www\./,"");}catch{}
+    const label=String(i+1).padStart(2,"0");
+    return `
+      <a class="wcard rv in" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+        <div class="wcard-top">
+          <span class="wcard-tag">${label}${w.tag?" · "+esc(w.tag):""}</span>
+          <span class="wcard-go" aria-hidden="true">↗</span>
+        </div>
+        <h3>${esc(w.title)||"Untitled Website"}</h3>
+        ${w.desc?`<p>${esc(w.desc)}</p>`:""}
+        ${host?`<div class="wcard-url">${esc(host)}</div>`:""}
+      </a>`;
+  }).join("");
+}
+renderWebsites();
 
 function renderWorks(){
   const cats=["All",...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];

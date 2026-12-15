@@ -27,8 +27,9 @@ if(!rm){
 const cio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");cio.unobserve(x.target);}}),{threshold:.12});
 function observeCards(){track.querySelectorAll(".card").forEach((c,i)=>{c.style.setProperty("--i",i%4);cio.observe(c);});}
 observeCards();
-/* load projects uploaded by admin (falls back to the sample data above) */
+/* load projects & websites uploaded by admin (falls back to the sample data above) */
 const projectsReady=fetch("/api/projects",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){PROJECTS=d;isSample=false;renderWorks();observeCards();}}).catch(()=>{});
+fetch("/api/websites",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)&&d.length){WEBSITES=d;renderWebsites();}}).catch(()=>{});
 function replay(){track.querySelectorAll(".card.in").forEach(c=>{c.style.animation="none";c.offsetWidth;c.style.animation="";});}
 const vw=$("#views");
 vw.innerHTML=["Masonry","Grid","List"].map(v=>`<button class="chip${v==="Grid"?" on":""}" data-v="${v.toLowerCase()}">${v}</button>`).join("");

@@ -81,4 +81,18 @@ let PROJECTS = [
   }
 ];
 const DISCIPLINES = ["Logo Design","Brand Identity","Illustration","Graphic Design","Web Design & Dev","Visual Systems"];
+let WEBSITES = [
+  {
+    title:"madeatblur® — Blur Video Studio",
+    tag:"Web Tool",
+    desc:"Browser-based creative video studio tool built by madeatblur®. Open the live web app directly to start working.",
+    url:"https://blur-studio-exo.pages.dev/"
+  },
+  {
+    title:"new-zine",
+    tag:"Web Editor",
+    desc:"Browser-based zine and editorial layout editor for crafting multi-page publications directly in the browser.",
+    url:"https://new-zine.pages.dev/"
+  }
+];
 /* ============================= */
