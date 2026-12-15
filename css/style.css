@@ -93,6 +93,7 @@ footer a:hover{text-decoration:underline}
 .rv.in{opacity:1;transform:none}
 @media(max-width:760px){
  nav{gap:16px;font-size:13px}.brand span{display:none}
+ .hero{padding:64px var(--pad)}
  .about{grid-template-columns:1fr}
  .row{grid-template-columns:36px 1fr}.row p{grid-column:2}
 }
