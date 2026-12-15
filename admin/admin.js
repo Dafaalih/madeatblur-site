@@ -236,9 +236,9 @@ function renderEditor(index) {
     ? { title: "", cat: "", meta: "", img: "", imgX: 50, imgY: 50, imgZoom: 1, gallery: [], bg: baseColor[0], fg: baseColor[1], role: "", client: "", year: String(new Date().getFullYear()), deliverables: "", brief: "", link: "" }
     : { role: "", client: "", year: "", deliverables: "", brief: "", link: "", ...list[index], imgX: clamp(list[index].imgX, 0, 100, 50), imgY: clamp(list[index].imgY, 0, 100, 50), imgZoom: clamp(list[index].imgZoom, 1, 2.5, 1), gallery: Array.isArray(list[index].gallery) ? [...list[index].gallery] : [] };
 
-  const cats = [...new Set(["Logo", "Branding", "Illustration", "Graphic", ...list.map(x => x.cat).filter(Boolean)])];
+  const cats = [...new Set(["Logo", "Branding", "Illustration", "Graphic", "Website", ...list.map(x => x.cat).filter(Boolean)])];
   const parseRoles = s => String(s || "").split(/[,&]/).map(v => v.trim()).filter(Boolean);
-  const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "UI/UX Designer", "Art Director", "Mascot Designer", ...list.flatMap(x => parseRoles(x.role))])];
+  const roles = [...new Set(["Logo Designer", "Brand Identity Designer", "Illustrator", "Graphic Designer", "UI/UX Designer", "Web Designer", "Web Developer", "Frontend Developer", "Art Director", "Mascot Designer", ...list.flatMap(x => parseRoles(x.role))])];
 
   app.innerHTML = `
     <div class="ed-top">
@@ -277,9 +277,14 @@ function renderEditor(index) {
       <div class="ed-form">
         <div class="g2">
           <label class="lbl"><span>Title</span><input class="inp" data-k="title" placeholder="Project title" maxlength="80" value="${esc(draft.title)}"></label>
-          <label class="lbl"><span>Category</span><input class="inp" data-k="cat" list="ecats" placeholder="Logo, Branding…" maxlength="40" value="${esc(draft.cat)}"></label>
+          <div class="role-field">
+            <label class="lbl"><span>Category</span><input class="inp" id="cat-in" data-k="cat" list="ecats" placeholder="Logo, Branding, Website…" maxlength="40" value="${esc(draft.cat)}"></label>
+            <div class="role-chips" id="cat-chips">
+              ${cats.map(c => `<button type="button" class="rchip" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>
+          </div>
         </div>
-        <label class="lbl"><span>Short tagline</span><input class="inp" data-k="meta" placeholder="Shown on card (e.g. Logo &amp; visual identity)" maxlength="100" value="${esc(draft.meta)}"></label>
+        <label class="lbl"><span>Short tagline</span><input class="inp" data-k="meta" placeholder="Shown on hover (e.g. Portfolio website &amp; UI design)" maxlength="100" value="${esc(draft.meta)}"></label>
         <div class="role-field">
           <label class="lbl"><span>Role</span><input class="inp" id="role-in" data-k="role" placeholder="Select roles below or type (e.g. Logo Designer, Illustrator)" maxlength="160" value="${esc(draft.role)}"></label>
           <div class="role-chips" id="role-chips">
@@ -290,9 +295,9 @@ function renderEditor(index) {
           <label class="lbl"><span>Client</span><input class="inp" data-k="client" placeholder="Client / Personal" maxlength="80" value="${esc(draft.client)}"></label>
           <label class="lbl"><span>Year</span><input class="inp" data-k="year" placeholder="2026" maxlength="16" value="${esc(draft.year)}"></label>
         </div>
-        <label class="lbl"><span>Deliverables</span><input class="inp" data-k="deliverables" placeholder="e.g. Logo System, Guidelines, Packaging" maxlength="200" value="${esc(draft.deliverables)}"></label>
-        <label class="lbl"><span>Brief &amp; Overview</span><textarea class="ta" data-k="brief" maxlength="2000" placeholder="Explain the project brief, concept, and design approach…">${esc(draft.brief)}</textarea></label>
-        <label class="lbl"><span>External link (optional)</span><input class="inp" data-k="link" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.link)}"></label>
+        <label class="lbl"><span>Deliverables / Tech Stack</span><input class="inp" data-k="deliverables" placeholder="e.g. Logo System, Guidelines — or React, Cloudflare Pages" maxlength="200" value="${esc(draft.deliverables)}"></label>
+        <label class="lbl"><span>Brief &amp; Overview</span><textarea class="ta" data-k="brief" maxlength="2000" placeholder="Explain the project brief, concept, and design or build approach…">${esc(draft.brief)}</textarea></label>
+        <label class="lbl"><span>Live Website / Project Link (optional)</span><input class="inp" data-k="link" type="url" placeholder="https://…" maxlength="300" value="${esc(draft.link)}"></label>
         <div class="gal-box">
           <div class="lbl"><span>Gallery images (optional)</span></div>
           <label class="gal-drop" id="gal-drop">
@@ -540,8 +545,26 @@ function renderEditor(index) {
     };
   });
 
+  const catIn = document.getElementById("cat-in");
+  const catChips = document.getElementById("cat-chips");
   const roleIn = document.getElementById("role-in");
   const roleChips = document.getElementById("role-chips");
+
+  function syncCatChips() {
+    const cur = (draft.cat || "").trim().toLowerCase();
+    catChips.querySelectorAll(".rchip").forEach(btn => {
+      btn.classList.toggle("on", cur && btn.dataset.cat.toLowerCase() === cur);
+    });
+  }
+  syncCatChips();
+
+  catChips.addEventListener("click", e => {
+    const btn = e.target.closest(".rchip");
+    if (!btn) return;
+    draft.cat = btn.dataset.cat;
+    catIn.value = draft.cat;
+    syncCatChips();
+  });
 
   function syncRoleChips() {
     const selected = new Set(parseRoles(draft.role).map(r => r.toLowerCase()));
@@ -568,6 +591,7 @@ function renderEditor(index) {
     if (e.target.dataset.k) {
       draft[e.target.dataset.k] = e.target.value;
       if (e.target.dataset.k === "role") syncRoleChips();
+      if (e.target.dataset.k === "cat") syncCatChips();
     }
   });
 

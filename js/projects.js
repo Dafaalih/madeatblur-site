@@ -80,5 +80,5 @@ let PROJECTS = [
     brief:"Expressive illustration set designed around simple forms, rhythmic repetition, and crisp print reproduction."
   }
 ];
-const DISCIPLINES = ["Logo Design","Brand Identity","Illustration","Graphic Design","Visual Systems"];
+const DISCIPLINES = ["Logo Design","Brand Identity","Illustration","Graphic Design","Web Design & Dev","Visual Systems"];
 /* ============================= */

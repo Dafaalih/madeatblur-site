@@ -29,6 +29,10 @@ function renderDetail(list) {
   if (p.year) specs.push(`<div class="pd-spec"><span>Year</span><strong>${esc(p.year)}</strong></div>`);
 
   const ext = safeHref(p.link);
+  let host = "";
+  if (ext) { try { host = new URL(ext).hostname.replace(/^www\./, ""); } catch {} }
+  const isWeb = /web/i.test(p.cat || "");
+  const ctaLabel = isWeb ? "Visit live website ↗" : "View project ↗";
   const briefText = p.brief || p.meta || "";
   const gallery = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
   const isWolfie = /\bwolfie\b/i.test(p.title || "");
@@ -45,6 +49,7 @@ function renderDetail(list) {
     </div>
     <h1 class="pd-title">${esc(p.title) || "Untitled"}</h1>
     ${p.meta ? `<p class="pd-sub">${esc(p.meta)}</p>` : ""}
+    ${ext ? `<div class="pd-cta"><a class="pd-ext" href="${esc(ext)}" target="_blank" rel="noopener noreferrer">${ctaLabel}</a>${host ? `<span class="pd-host">${esc(host)}</span>` : ""}</div>` : ""}
 
     ${specs.length ? `<div class="pd-specs">${specs.join("")}</div>` : ""}
 
@@ -60,7 +65,7 @@ function renderDetail(list) {
         </div>
         <div class="pd-brief-copy">
           ${briefText ? `<p>${esc(briefText)}</p>` : ""}
-          ${ext ? `<a class="pd-ext" href="${esc(ext)}" target="_blank" rel="noopener noreferrer">View project ↗</a>` : ""}
+          ${ext ? `<a class="pd-ext" href="${esc(ext)}" target="_blank" rel="noopener noreferrer">${ctaLabel}</a>` : ""}
         </div>
       </div>` : ""}
 
